@@ -10,3 +10,6 @@ outputs/
 # Web app build output and dependencies (rebuilt by Cloudflare Pages).
 web/node_modules/
 web/dist/
+# Local archives: submission builds, compiled report, reference material, review screenshots.
+archives/
+*.zip
