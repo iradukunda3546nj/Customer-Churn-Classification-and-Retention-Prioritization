@@ -1,0 +1,8 @@
+# Runtime: needed to load the saved model and score customers.
+# Pinned to the versions the model was trained and tested with (Python 3.14.6, Anaconda).
+# The saved .joblib pipeline must be loaded with the same scikit-learn version.
+numpy==2.4.6
+pandas==3.0.3
+scikit-learn==1.9.0
+scipy==1.18.0
+joblib==1.5.3

@@ -1,0 +1,426 @@
+{
+  "model_version": "1.2.0",
+  "frozen_at_utc": "2026-12-06T07:37:57+00:00",
+  "selected_model": "logreg_l1",
+  "selected_family": "logreg_full",
+  "selection_rule": "Highest OOF F1: random_forest (0.6379, ROC-AUC 0.8476). Comparable within F1 -0.01 and AUC -0.01: ['logreg_full', 'random_forest', 'gradient_boosting']. Simplest comparable: logreg_full. Final refinement of logreg_full: L1 penalty (v1.1) with engineered features ['tenure_group', 'avg_monthly_charge'] (v1.2); C = 0.1 by the one-SE rule (best C 0.3).",
+  "penalty_refinement": {
+    "rule": "smallest C with mean CV AP >= best mean AP - 1 SE",
+    "path": [
+      {
+        "C": 0.003,
+        "mean_ap": 0.5992358439843808,
+        "se_ap": 0.013176801488079194
+      },
+      {
+        "C": 0.01,
+        "mean_ap": 0.6408136434695898,
+        "se_ap": 0.010029307148796617
+      },
+      {
+        "C": 0.03,
+        "mean_ap": 0.6563324901837483,
+        "se_ap": 0.009186649139346465
+      },
+      {
+        "C": 0.1,
+        "mean_ap": 0.6642264436078343,
+        "se_ap": 0.007839916034749568
+      },
+      {
+        "C": 0.3,
+        "mean_ap": 0.6655353274699964,
+        "se_ap": 0.008507756211485595
+      },
+      {
+        "C": 1.0,
+        "mean_ap": 0.6654016011009914,
+        "se_ap": 0.00916084798028484
+      },
+      {
+        "C": 10.0,
+        "mean_ap": 0.6650209270660393,
+        "se_ap": 0.009206268866523782
+      }
+    ],
+    "best_C": 0.3,
+    "cutoff_ap": 0.6570275712585109,
+    "chosen_C": 0.1
+  },
+  "non_zero_weights": 18,
+  "previous_versions": {
+    "1.0.0": {
+      "model": "logreg_full (L2, C=10, 47 inputs)",
+      "test_evaluated": true,
+      "test_results": {
+        "threshold": 0.3530587267640571,
+        "precision": 0.55741127348643,
+        "recall": 0.713903743315508,
+        "f1": 0.6260257913247362,
+        "roc_auc": 0.8413263065436979,
+        "average_precision": 0.6333403189558598,
+        "top_recall": 0.49732620320855614,
+        "brier": 0.13802550699479152
+      },
+      "all_criteria_met": false
+    },
+    "1.1.0": {
+      "model": "logreg_l1 (L1, C=0.03, 47 inputs, 17 non-zero)",
+      "test_evaluated": true,
+      "test_results": {
+        "threshold": 0.33766019126590396,
+        "precision": 0.5418326693227091,
+        "recall": 0.7272727272727273,
+        "f1": 0.6210045662100456,
+        "roc_auc": 0.8403032886408845,
+        "average_precision": 0.6311847788624818,
+        "top_recall": 0.4946524064171123,
+        "brier": 0.13847679474345115
+      },
+      "all_criteria_met": false
+    }
+  },
+  "threshold": 0.37320123964021956,
+  "threshold_policy": "maximise churn F1 on pooled 5-fold OOF training scores; flag if score >= threshold",
+  "ranking_policy": "score desc, ties by customerID asc; top 20% = first ceil(0.2*n)",
+  "best_params": {
+    "features__add_engineered": true,
+    "features__drop_total_charges": false,
+    "features__merge_no_service": false,
+    "model__class_weight": null,
+    "features__engineered": [
+      "tenure_group",
+      "avg_monthly_charge"
+    ],
+    "model__C": 0.1
+  },
+  "baseline_3feature": {
+    "params": {
+      "model__C": 0.01,
+      "model__class_weight": "balanced"
+    },
+    "threshold": 0.495451503399349
+  },
+  "data": {
+    "file": "WA_Fn-UseC_-Telco-Customer-Churn.csv",
+    "sha256": "88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a",
+    "rows": 7043
+  },
+  "split": {
+    "seed": 42,
+    "test_size": 0.2,
+    "train_rows": 5634,
+    "test_rows": 1409,
+    "train_churn_rate": 0.2653532126375577,
+    "test_ids_file": "data/splits/test_ids.csv",
+    "test_ids_sha256": "60770adf3fb1892617353ea5c5c6f0937ad3861198d4103709b5dd886305fe46",
+    "cv": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)"
+  },
+  "feature_schema": {
+    "identifier": "customerID",
+    "target": "Churn",
+    "excluded_from_predictors": [
+      "customerID",
+      "Churn"
+    ],
+    "input_columns": [
+      "gender",
+      "SeniorCitizen",
+      "Partner",
+      "Dependents",
+      "tenure",
+      "PhoneService",
+      "MultipleLines",
+      "InternetService",
+      "OnlineSecurity",
+      "OnlineBackup",
+      "DeviceProtection",
+      "TechSupport",
+      "StreamingTV",
+      "StreamingMovies",
+      "Contract",
+      "PaperlessBilling",
+      "PaymentMethod",
+      "MonthlyCharges",
+      "TotalCharges"
+    ],
+    "categorical_levels": {
+      "gender": [
+        "Female",
+        "Male"
+      ],
+      "Partner": [
+        "No",
+        "Yes"
+      ],
+      "Dependents": [
+        "No",
+        "Yes"
+      ],
+      "PhoneService": [
+        "No",
+        "Yes"
+      ],
+      "MultipleLines": [
+        "No",
+        "Yes",
+        "No phone service"
+      ],
+      "InternetService": [
+        "DSL",
+        "Fiber optic",
+        "No"
+      ],
+      "OnlineSecurity": [
+        "No",
+        "Yes",
+        "No internet service"
+      ],
+      "OnlineBackup": [
+        "No",
+        "Yes",
+        "No internet service"
+      ],
+      "DeviceProtection": [
+        "No",
+        "Yes",
+        "No internet service"
+      ],
+      "TechSupport": [
+        "No",
+        "Yes",
+        "No internet service"
+      ],
+      "StreamingTV": [
+        "No",
+        "Yes",
+        "No internet service"
+      ],
+      "StreamingMovies": [
+        "No",
+        "Yes",
+        "No internet service"
+      ],
+      "Contract": [
+        "Month-to-month",
+        "One year",
+        "Two year"
+      ],
+      "PaperlessBilling": [
+        "No",
+        "Yes"
+      ],
+      "PaymentMethod": [
+        "Bank transfer (automatic)",
+        "Credit card (automatic)",
+        "Electronic check",
+        "Mailed check"
+      ]
+    },
+    "numeric_training_ranges": {
+      "SeniorCitizen": [
+        0.0,
+        1.0
+      ],
+      "tenure": [
+        0.0,
+        72.0
+      ],
+      "MonthlyCharges": [
+        18.4,
+        118.75
+      ],
+      "TotalCharges": [
+        0.0,
+        8684.8
+      ]
+    },
+    "model_input_features": [
+      "num__SeniorCitizen",
+      "num__tenure",
+      "num__MonthlyCharges",
+      "num__TotalCharges",
+      "num__avg_monthly_charge",
+      "cat__gender_Male",
+      "cat__Partner_Yes",
+      "cat__Dependents_Yes",
+      "cat__PhoneService_Yes",
+      "cat__MultipleLines_No",
+      "cat__MultipleLines_No phone service",
+      "cat__MultipleLines_Yes",
+      "cat__InternetService_DSL",
+      "cat__InternetService_Fiber optic",
+      "cat__InternetService_No",
+      "cat__OnlineSecurity_No",
+      "cat__OnlineSecurity_No internet service",
+      "cat__OnlineSecurity_Yes",
+      "cat__OnlineBackup_No",
+      "cat__OnlineBackup_No internet service",
+      "cat__OnlineBackup_Yes",
+      "cat__DeviceProtection_No",
+      "cat__DeviceProtection_No internet service",
+      "cat__DeviceProtection_Yes",
+      "cat__TechSupport_No",
+      "cat__TechSupport_No internet service",
+      "cat__TechSupport_Yes",
+      "cat__StreamingTV_No",
+      "cat__StreamingTV_No internet service",
+      "cat__StreamingTV_Yes",
+      "cat__StreamingMovies_No",
+      "cat__StreamingMovies_No internet service",
+      "cat__StreamingMovies_Yes",
+      "cat__Contract_Month-to-month",
+      "cat__Contract_One year",
+      "cat__Contract_Two year",
+      "cat__PaperlessBilling_Yes",
+      "cat__PaymentMethod_Bank transfer (automatic)",
+      "cat__PaymentMethod_Credit card (automatic)",
+      "cat__PaymentMethod_Electronic check",
+      "cat__PaymentMethod_Mailed check",
+      "cat__tenure_group_0-12",
+      "cat__tenure_group_13-24",
+      "cat__tenure_group_25-48",
+      "cat__tenure_group_49+"
+    ]
+  },
+  "cv_summary": {
+    "logreg_3feature": {
+      "oof": {
+        "n": 5634,
+        "n_churn": 1495,
+        "threshold": 0.495451503399349,
+        "n_flagged": 2448,
+        "precision": 0.4922385620915033,
+        "recall": 0.8060200668896321,
+        "f1": 0.6112097387775806,
+        "confusion_matrix": {
+          "tn": 2896,
+          "fp": 1243,
+          "fn": 290,
+          "tp": 1205
+        },
+        "roc_auc": 0.8260054251871222,
+        "average_precision": 0.6145518272287951,
+        "brier": 0.17625014969670644,
+        "top_k": 1127,
+        "top_recall": 0.4789297658862876,
+        "top_precision": 0.6353149955634427
+      },
+      "threshold": 0.495451503399349
+    },
+    "logreg_full": {
+      "oof": {
+        "n": 5634,
+        "n_churn": 1495,
+        "threshold": 0.3530587267640571,
+        "n_flagged": 1849,
+        "precision": 0.5732828555976204,
+        "recall": 0.7090301003344481,
+        "f1": 0.6339712918660287,
+        "confusion_matrix": {
+          "tn": 3350,
+          "fp": 789,
+          "fn": 435,
+          "tp": 1060
+        },
+        "roc_auc": 0.8460518713825016,
+        "average_precision": 0.6623035479441344,
+        "brier": 0.13456063007595562,
+        "top_k": 1127,
+        "top_recall": 0.5163879598662208,
+        "top_precision": 0.6850044365572315
+      },
+      "threshold": 0.3530587267640571
+    },
+    "random_forest": {
+      "oof": {
+        "n": 5634,
+        "n_churn": 1495,
+        "threshold": 0.29015145458116526,
+        "n_flagged": 2217,
+        "precision": 0.5340550293188994,
+        "recall": 0.7919732441471572,
+        "f1": 0.6379310344827587,
+        "confusion_matrix": {
+          "tn": 3106,
+          "fp": 1033,
+          "fn": 311,
+          "tp": 1184
+        },
+        "roc_auc": 0.8476261776187194,
+        "average_precision": 0.6631964716570617,
+        "brier": 0.13432267431203307,
+        "top_k": 1127,
+        "top_recall": 0.5023411371237458,
+        "top_precision": 0.6663708961845608
+      },
+      "threshold": 0.29015145458116526
+    },
+    "gradient_boosting": {
+      "oof": {
+        "n": 5634,
+        "n_churn": 1495,
+        "threshold": 0.5396490301171356,
+        "n_flagged": 2117,
+        "precision": 0.5389702409069438,
+        "recall": 0.7632107023411371,
+        "f1": 0.6317829457364341,
+        "confusion_matrix": {
+          "tn": 3163,
+          "fp": 976,
+          "fn": 354,
+          "tp": 1141
+        },
+        "roc_auc": 0.8464660731875034,
+        "average_precision": 0.6646233469108686,
+        "brier": 0.1611481540372961,
+        "top_k": 1127,
+        "top_recall": 0.5096989966555184,
+        "top_precision": 0.676131322094055
+      },
+      "threshold": 0.5396490301171356
+    },
+    "logreg_l1": {
+      "oof": {
+        "n": 5634,
+        "n_churn": 1495,
+        "threshold": 0.37320123964021956,
+        "n_flagged": 1732,
+        "precision": 0.5935334872979214,
+        "recall": 0.6876254180602007,
+        "f1": 0.6371242640223117,
+        "confusion_matrix": {
+          "tn": 3435,
+          "fp": 704,
+          "fn": 467,
+          "tp": 1028
+        },
+        "roc_auc": 0.8457150799031321,
+        "average_precision": 0.6608443532132425,
+        "brier": 0.13486375165980732,
+        "top_k": 1127,
+        "top_recall": 0.5096989966555184,
+        "top_precision": 0.676131322094055
+      },
+      "threshold": 0.37320123964021956
+    }
+  },
+  "oof_calibration": {
+    "ece": 0.008305180329072298,
+    "brier": 0.13486375165980732
+  },
+  "artifacts_sha256": {
+    "churn_model.joblib": "1b574b2bc14dde2e57d638be7118351b895ff89df70dc72f53a1c8289ee68721",
+    "baseline_3feature.joblib": "0b76c77bb7ad8b1728cab0ea5ba1bb939ee50d439ec3d6c6940bcacd88ec5bf0"
+  },
+  "environment": {
+    "python": "3.14.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scikit-learn": "1.9.0",
+    "scipy": "1.18.0",
+    "joblib": "1.5.3",
+    "matplotlib": "3.11.0"
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "source": {
+    "file": "WA_Fn-UseC_-Telco-Customer-Churn.csv",
+    "sha256": "88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a",
+    "origin": "IBM sample data set (fictional telco), via Kaggle 'blastchar/telco-customer-churn'"
+  },
+  "shape": {
+    "rows": 7043,
+    "columns": 21
+  },
+  "pandas_default_dtypes": {
+    "customerID": "str",
+    "gender": "str",
+    "SeniorCitizen": "int64",
+    "Partner": "str",
+    "Dependents": "str",
+    "tenure": "int64",
+    "PhoneService": "str",
+    "MultipleLines": "str",
+    "InternetService": "str",
+    "OnlineSecurity": "str",
+    "OnlineBackup": "str",
+    "DeviceProtection": "str",
+    "TechSupport": "str",
+    "StreamingTV": "str",
+    "StreamingMovies": "str",
+    "Contract": "str",
+    "PaperlessBilling": "str",
+    "PaymentMethod": "str",
+    "MonthlyCharges": "float64",
+    "TotalCharges": "str",
+    "Churn": "str"
+  },
+  "blank_values_per_column": {
+    "TotalCharges": 11
+  },
+  "customer_id": {
+    "unique": true,
+    "n_unique": 7043,
+    "all_match_pattern_dddd-AAAAA": true
+  },
+  "duplicates": {
+    "rows_identical_except_id_incl_target": 42,
+    "groups_incl_target": 20,
+    "surplus_rows_incl_target": 22,
+    "rows_sharing_feature_profile": 73,
+    "feature_profile_groups": 33,
+    "groups_with_conflicting_churn": 18,
+    "tenure_values_of_duplicate_rows": [
+      1
+    ]
+  },
+  "categorical_levels": {
+    "gender": {
+      "Male": 3555,
+      "Female": 3488
+    },
+    "Partner": {
+      "No": 3641,
+      "Yes": 3402
+    },
+    "Dependents": {
+      "No": 4933,
+      "Yes": 2110
+    },
+    "PhoneService": {
+      "Yes": 6361,
+      "No": 682
+    },
+    "MultipleLines": {
+      "No": 3390,
+      "Yes": 2971,
+      "No phone service": 682
+    },
+    "InternetService": {
+      "Fiber optic": 3096,
+      "DSL": 2421,
+      "No": 1526
+    },
+    "OnlineSecurity": {
+      "No": 3498,
+      "Yes": 2019,
+      "No internet service": 1526
+    },
+    "OnlineBackup": {
+      "No": 3088,
+      "Yes": 2429,
+      "No internet service": 1526
+    },
+    "DeviceProtection": {
+      "No": 3095,
+      "Yes": 2422,
+      "No internet service": 1526
+    },
+    "TechSupport": {
+      "No": 3473,
+      "Yes": 2044,
+      "No internet service": 1526
+    },
+    "StreamingTV": {
+      "No": 2810,
+      "Yes": 2707,
+      "No internet service": 1526
+    },
+    "StreamingMovies": {
+      "No": 2785,
+      "Yes": 2732,
+      "No internet service": 1526
+    },
+    "Contract": {
+      "Month-to-month": 3875,
+      "Two year": 1695,
+      "One year": 1473
+    },
+    "PaperlessBilling": {
+      "Yes": 4171,
+      "No": 2872
+    },
+    "PaymentMethod": {
+      "Electronic check": 2365,
+      "Mailed check": 1612,
+      "Bank transfer (automatic)": 1544,
+      "Credit card (automatic)": 1522
+    }
+  },
+  "unexpected_category_values": {},
+  "validation": "all 7,043 rows pass validate_and_clean (schema, levels, ranges, consistency)",
+  "blank_total_charges": {
+    "n": 11,
+    "tenure_values": [
+      0
+    ],
+    "n_rows_with_tenure_0": 11,
+    "contracts": {
+      "Two year": 10,
+      "One year": 1
+    },
+    "churn": {
+      "No": 11
+    },
+    "treatment": "set to 0.0 (tenure 0 = not yet billed); blank with tenure > 0 is rejected"
+  },
+  "numeric_summary": {
+    "SeniorCitizen": {
+      "count": 7043.0,
+      "mean": 0.162,
+      "std": 0.369,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 1.0
+    },
+    "tenure": {
+      "count": 7043.0,
+      "mean": 32.371,
+      "std": 24.559,
+      "min": 0.0,
+      "25%": 9.0,
+      "50%": 29.0,
+      "75%": 55.0,
+      "max": 72.0
+    },
+    "MonthlyCharges": {
+      "count": 7043.0,
+      "mean": 64.762,
+      "std": 30.09,
+      "min": 18.25,
+      "25%": 35.5,
+      "50%": 70.35,
+      "75%": 89.85,
+      "max": 118.75
+    },
+    "TotalCharges": {
+      "count": 7043.0,
+      "mean": 2279.734,
+      "std": 2266.794,
+      "min": 0.0,
+      "25%": 398.55,
+      "50%": 1394.55,
+      "75%": 3786.6,
+      "max": 8684.8
+    }
+  },
+  "total_charges_vs_tenure_x_monthly": {
+    "pearson_r": 0.9996,
+    "median_abs_relative_diff": 0.02,
+    "p95_abs_relative_diff": 0.1048
+  },
+  "structural_redundancy": {
+    "no_internet_rows": 1526,
+    "addons_all_'No internet service'_iff_InternetService_No": true,
+    "MultipleLines_'No phone service'_iff_PhoneService_No": true
+  },
+  "target": {
+    "churn_yes": 1869,
+    "churn_no": 5174,
+    "churn_rate": 0.2654
+  },
+  "split": {
+    "seed": 42,
+    "test_size": 0.2,
+    "stratified_on": "Churn",
+    "train_rows": 5634,
+    "test_rows": 1409,
+    "train_churn_rate": 0.2654,
+    "test_churn_rate": 0.2654,
+    "shared_customer_ids": 0,
+    "test_rows_whose_feature_profile_also_in_train": 13
+  }
+}

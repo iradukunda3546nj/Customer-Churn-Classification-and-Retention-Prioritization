@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+.env
+# Uploaded/scored customer files must never be committed.
+uploads/
+outputs/

@@ -1,0 +1,664 @@
+{
+  "exact_dependencies": {
+    "n_model_inputs": 47,
+    "design_rank_with_intercept": 28,
+    "rank_deficiency": 20,
+    "identical_column_groups": [
+      [
+        "cat__InternetService_No",
+        "cat__OnlineSecurity_No internet service",
+        "cat__OnlineBackup_No internet service",
+        "cat__DeviceProtection_No internet service",
+        "cat__TechSupport_No internet service",
+        "cat__StreamingTV_No internet service",
+        "cat__StreamingMovies_No internet service"
+      ]
+    ],
+    "r2_n_services_from_service_dummies": 1.0,
+    "r2_MonthlyCharges_from_service_dummies": 0.9988364163966932,
+    "r2_avg_monthly_charge_from_MonthlyCharges": 0.9926089595149034,
+    "r2_TotalCharges_from_tenure_and_MonthlyCharges_and_product": 0.99912310064797,
+    "final_model_inputs": 45,
+    "final_rank_deficiency": 18
+  },
+  "vif": [
+    {
+      "column": "MonthlyCharges",
+      "r2_from_others": 0.9989826332531255,
+      "vif": 982.9297085561088
+    },
+    {
+      "column": "InternetService_Fiber optic",
+      "r2_from_others": 0.9932368326279646,
+      "vif": 147.8597149813023
+    },
+    {
+      "column": "avg_monthly_charge",
+      "r2_from_others": 0.9926746259790744,
+      "vif": 136.5118009187531
+    },
+    {
+      "column": "InternetService_No",
+      "r2_from_others": 0.9903080574464084,
+      "vif": 103.17849022221262
+    },
+    {
+      "column": "PhoneService_Yes",
+      "r2_from_others": 0.9716911303516317,
+      "vif": 35.32461777602761
+    },
+    {
+      "column": "tenure",
+      "r2_from_others": 0.9631805683616328,
+      "vif": 27.159571875573526
+    },
+    {
+      "column": "StreamingTV_Yes",
+      "r2_from_others": 0.9584043221720877,
+      "vif": 24.040959354891477
+    },
+    {
+      "column": "StreamingMovies_Yes",
+      "r2_from_others": 0.958377763903167,
+      "vif": 24.025619326975292
+    },
+    {
+      "column": "tenure_group_49+",
+      "r2_from_others": 0.9572600914645629,
+      "vif": 23.397335985660025
+    },
+    {
+      "column": "TotalCharges",
+      "r2_from_others": 0.9133999300953732,
+      "vif": 11.547334789698285
+    },
+    {
+      "column": "MultipleLines_Yes",
+      "r2_from_others": 0.8621675304828117,
+      "vif": 7.255184525844222
+    },
+    {
+      "column": "DeviceProtection_Yes",
+      "r2_from_others": 0.856058726366897,
+      "vif": 6.9472776970762045
+    },
+    {
+      "column": "tenure_group_25-48",
+      "r2_from_others": 0.8533253524678645,
+      "vif": 6.817810827061343
+    },
+    {
+      "column": "OnlineBackup_Yes",
+      "r2_from_others": 0.8517671776704983,
+      "vif": 6.746144236376567
+    },
+    {
+      "column": "TechSupport_Yes",
+      "r2_from_others": 0.8466298196498747,
+      "vif": 6.52017228979664
+    },
+    {
+      "column": "OnlineSecurity_Yes",
+      "r2_from_others": 0.8433044175195477,
+      "vif": 6.381800840650688
+    },
+    {
+      "column": "Contract_Two year",
+      "r2_from_others": 0.6333190086083409,
+      "vif": 2.7271661838938375
+    },
+    {
+      "column": "tenure_group_13-24",
+      "r2_from_others": 0.4968311727878456,
+      "vif": 1.9874045169701329
+    },
+    {
+      "column": "PaymentMethod_Electronic check",
+      "r2_from_others": 0.49405241752708484,
+      "vif": 1.976489333365938
+    },
+    {
+      "column": "PaymentMethod_Mailed check",
+      "r2_from_others": 0.4633836150981756,
+      "vif": 1.8635286363515589
+    },
+    {
+      "column": "Contract_One year",
+      "r2_from_others": 0.3897072573554413,
+      "vif": 1.638557908564892
+    },
+    {
+      "column": "PaymentMethod_Credit card (automatic)",
+      "r2_from_others": 0.3576213161624797,
+      "vif": 1.5567141705669276
+    },
+    {
+      "column": "Partner_Yes",
+      "r2_from_others": 0.31151044900311065,
+      "vif": 1.4524548681269938
+    },
+    {
+      "column": "Dependents_Yes",
+      "r2_from_others": 0.27327080246131863,
+      "vif": 1.376028379466305
+    },
+    {
+      "column": "PaperlessBilling_Yes",
+      "r2_from_others": 0.17409721537018197,
+      "vif": 1.210796256666231
+    },
+    {
+      "column": "SeniorCitizen",
+      "r2_from_others": 0.13366162819302763,
+      "vif": 1.1542833984303866
+    },
+    {
+      "column": "gender_Male",
+      "r2_from_others": 0.004257956452800249,
+      "vif": 1.0042761641736366
+    }
+  ],
+  "information_test": {
+    "full_ap": 0.6648672744894136,
+    "full_auc": 0.8466247850881082,
+    "rows": [
+      {
+        "removed": "GROUP: Tenure",
+        "delta_ap": -0.054536762811204544,
+        "delta_ap_fold_sd": 0.019538722480250494,
+        "delta_auc": -0.015085841381948906,
+        "delta_auc_fold_sd": 0.003482627119060714
+      },
+      {
+        "removed": "GROUP: Services & monthly charges",
+        "delta_ap": -0.0454170804222952,
+        "delta_ap_fold_sd": 0.009639545482877859,
+        "delta_auc": -0.01627648154181758,
+        "delta_auc_fold_sd": 0.007303644932924088
+      },
+      {
+        "removed": "field: tenure",
+        "delta_ap": -0.006355785055196406,
+        "delta_ap_fold_sd": 0.006830082822166905,
+        "delta_auc": -0.0018013163920547637,
+        "delta_auc_fold_sd": 0.0035406018479909153
+      },
+      {
+        "removed": "engineered: tenure_group",
+        "delta_ap": -0.006092882095269236,
+        "delta_ap_fold_sd": 0.004842331394806755,
+        "delta_auc": -0.000460185891276943,
+        "delta_auc_fold_sd": 0.0010317729848822884
+      },
+      {
+        "removed": "GROUP: Payment & billing",
+        "delta_ap": -0.0056581732154134205,
+        "delta_ap_fold_sd": 0.007507776208054074,
+        "delta_auc": -0.0030135158756156243,
+        "delta_auc_fold_sd": 0.001184415595117525
+      },
+      {
+        "removed": "field: PaperlessBilling",
+        "delta_ap": -0.0054963781095661805,
+        "delta_ap_fold_sd": 0.005037923760299795,
+        "delta_auc": -0.0014312697786684537,
+        "delta_auc_fold_sd": 0.0007915444902997001
+      },
+      {
+        "removed": "field: Contract",
+        "delta_ap": -0.004198692061538489,
+        "delta_ap_fold_sd": 0.004292785286549739,
+        "delta_auc": -0.006412891921700248,
+        "delta_auc_fold_sd": 0.003631296351885904
+      },
+      {
+        "removed": "GROUP: Contract",
+        "delta_ap": -0.004198692061538489,
+        "delta_ap_fold_sd": 0.004292785286549739,
+        "delta_auc": -0.006412891921700248,
+        "delta_auc_fold_sd": 0.003631296351885904
+      },
+      {
+        "removed": "field: Dependents",
+        "delta_ap": -0.0011696738052612732,
+        "delta_ap_fold_sd": 0.0017943798765978002,
+        "delta_auc": -0.00027489810544236717,
+        "delta_auc_fold_sd": 0.0003981763534907329
+      },
+      {
+        "removed": "field: PaymentMethod",
+        "delta_ap": -0.0008703515544700391,
+        "delta_ap_fold_sd": 0.0034473273896359416,
+        "delta_auc": -0.0016592815689580932,
+        "delta_auc_fold_sd": 0.0009782565509703779
+      },
+      {
+        "removed": "field: InternetService",
+        "delta_ap": -0.0007436169794882375,
+        "delta_ap_fold_sd": 0.0038685091336463193,
+        "delta_auc": -0.0005730772131981032,
+        "delta_auc_fold_sd": 0.0010113475365818726
+      },
+      {
+        "removed": "GROUP: Customer profile",
+        "delta_ap": -0.0002871780448389982,
+        "delta_ap_fold_sd": 0.007233478201182963,
+        "delta_auc": -6.683825037905322e-05,
+        "delta_auc_fold_sd": 0.0006600322595492325
+      },
+      {
+        "removed": "field: StreamingMovies",
+        "delta_ap": -9.58051118614911e-05,
+        "delta_ap_fold_sd": 0.00017297798072189507,
+        "delta_auc": -6.471557937559602e-06,
+        "delta_auc_fold_sd": 0.00011653300176184924
+      },
+      {
+        "removed": "field: OnlineSecurity",
+        "delta_ap": -8.253213434730177e-05,
+        "delta_ap_fold_sd": 0.00017730261914673134,
+        "delta_auc": 6.548044426091248e-05,
+        "delta_auc_fold_sd": 8.253573141824305e-05
+      },
+      {
+        "removed": "engineered: n_services",
+        "delta_ap": -6.705402131392812e-05,
+        "delta_ap_fold_sd": 0.00027860518518258955,
+        "delta_auc": -3.071963079546158e-05,
+        "delta_auc_fold_sd": 8.04295266204282e-05
+      },
+      {
+        "removed": "field: MultipleLines",
+        "delta_ap": -6.640636197150496e-05,
+        "delta_ap_fold_sd": 0.00019679157576869607,
+        "delta_auc": -1.0487342795073573e-05,
+        "delta_auc_fold_sd": 9.856543758584975e-05
+      },
+      {
+        "removed": "field: TechSupport",
+        "delta_ap": -6.33774986068536e-05,
+        "delta_ap_fold_sd": 0.0002459723473780195,
+        "delta_auc": 2.667551760893172e-05,
+        "delta_auc_fold_sd": 8.844039018401234e-05
+      },
+      {
+        "removed": "engineered: charge_change",
+        "delta_ap": -4.317885597575622e-05,
+        "delta_ap_fold_sd": 0.000380383271443172,
+        "delta_auc": 0.0001244942147788919,
+        "delta_auc_fold_sd": 0.0001547475783949789
+      },
+      {
+        "removed": "field: OnlineBackup",
+        "delta_ap": -3.834607053492256e-05,
+        "delta_ap_fold_sd": 6.630539399604871e-05,
+        "delta_auc": 0.00011316385998376699,
+        "delta_auc_fold_sd": 0.00012567657885557444
+      },
+      {
+        "removed": "field: PhoneService",
+        "delta_ap": 6.349977667685636e-06,
+        "delta_ap_fold_sd": 0.0001604506663393947,
+        "delta_auc": 3.31363303182064e-05,
+        "delta_auc_fold_sd": 6.658748741858342e-05
+      },
+      {
+        "removed": "field: DeviceProtection",
+        "delta_ap": 1.766025131597626e-05,
+        "delta_ap_fold_sd": 0.0002502939132524635,
+        "delta_auc": 5.7400032599064235e-05,
+        "delta_auc_fold_sd": 9.333969627213291e-05
+      },
+      {
+        "removed": "engineered: avg_monthly_charge",
+        "delta_ap": 2.287005875547532e-05,
+        "delta_ap_fold_sd": 0.00024010248984380597,
+        "delta_auc": 6.628438270352976e-05,
+        "delta_auc_fold_sd": 0.00014574569112044125
+      },
+      {
+        "removed": "field: MonthlyCharges",
+        "delta_ap": 0.00011920558370841494,
+        "delta_ap_fold_sd": 0.00018721378557471144,
+        "delta_auc": 4.605600205884741e-05,
+        "delta_auc_fold_sd": 9.160121477292936e-05
+      },
+      {
+        "removed": "field: Partner",
+        "delta_ap": 0.00017269005151223648,
+        "delta_ap_fold_sd": 0.00035399255029227195,
+        "delta_auc": 3.233629923120596e-05,
+        "delta_auc_fold_sd": 0.00012179522885487224
+      },
+      {
+        "removed": "field: StreamingTV",
+        "delta_ap": 0.0001746770780393092,
+        "delta_ap_fold_sd": 0.0002849694800025925,
+        "delta_auc": 1.939025283936857e-05,
+        "delta_auc_fold_sd": 0.00014296226719963756
+      },
+      {
+        "removed": "field: TotalCharges",
+        "delta_ap": 0.00017476858675935514,
+        "delta_ap_fold_sd": 0.0014817350917350732,
+        "delta_auc": -0.0002171649707668033,
+        "delta_auc_fold_sd": 0.0004890466482173718
+      },
+      {
+        "removed": "field: SeniorCitizen",
+        "delta_ap": 0.00042805615782866014,
+        "delta_ap_fold_sd": 0.004087089166704807,
+        "delta_auc": 7.97149412068432e-06,
+        "delta_auc_fold_sd": 0.000696006767069589
+      },
+      {
+        "removed": "field: gender",
+        "delta_ap": 0.000438456391852049,
+        "delta_ap_fold_sd": 0.0011011409196194245,
+        "delta_auc": 0.00011933552836860262,
+        "delta_auc_fold_sd": 0.0003517584440783305
+      }
+    ]
+  },
+  "penalties": [
+    {
+      "penalty": "L2 (v1.0 config)",
+      "C": 10.0,
+      "nonzero_weights": 47,
+      "n_weights": 47,
+      "fields_used": 23,
+      "dropped_fields": [],
+      "oof_ap": 0.6623035479441344,
+      "oof_auc": 0.8460518713825016,
+      "oof_f1": 0.6339712918660287,
+      "threshold": 0.3530587267640571,
+      "oof_brier": 0.13456063007595562
+    },
+    {
+      "penalty": "L1",
+      "C": 0.003,
+      "nonzero_weights": 2,
+      "n_weights": 47,
+      "fields_used": 2,
+      "dropped_fields": [
+        "Contract",
+        "Dependents",
+        "DeviceProtection",
+        "InternetService",
+        "MultipleLines",
+        "OnlineBackup",
+        "OnlineSecurity",
+        "PaperlessBilling",
+        "Partner",
+        "PaymentMethod",
+        "PhoneService",
+        "SeniorCitizen",
+        "StreamingMovies",
+        "StreamingTV",
+        "TechSupport",
+        "TotalCharges",
+        "avg_monthly_charge",
+        "charge_change",
+        "gender",
+        "n_services",
+        "tenure_group"
+      ],
+      "oof_ap": 0.5932871124914726,
+      "oof_auc": 0.7929594581600423,
+      "oof_f1": 0.5850622406639004,
+      "threshold": 0.31424793139010576,
+      "oof_brier": 0.16791749726373956
+    },
+    {
+      "penalty": "L1",
+      "C": 0.01,
+      "nonzero_weights": 10,
+      "n_weights": 47,
+      "fields_used": 10,
+      "dropped_fields": [
+        "Dependents",
+        "DeviceProtection",
+        "MultipleLines",
+        "OnlineBackup",
+        "Partner",
+        "PhoneService",
+        "StreamingMovies",
+        "StreamingTV",
+        "TotalCharges",
+        "charge_change",
+        "gender",
+        "n_services",
+        "tenure_group"
+      ],
+      "oof_ap": 0.6373700234520756,
+      "oof_auc": 0.8328734502784105,
+      "oof_f1": 0.6171875,
+      "threshold": 0.26780222568804996,
+      "oof_brier": 0.14309470946613165
+    },
+    {
+      "penalty": "L1",
+      "C": 0.03,
+      "nonzero_weights": 17,
+      "n_weights": 47,
+      "fields_used": 16,
+      "dropped_fields": [
+        "DeviceProtection",
+        "Partner",
+        "PhoneService",
+        "TotalCharges",
+        "charge_change",
+        "gender",
+        "n_services"
+      ],
+      "oof_ap": 0.6533293715031472,
+      "oof_auc": 0.8415633653613843,
+      "oof_f1": 0.6361516034985423,
+      "threshold": 0.33766019126590396,
+      "oof_brier": 0.13683247560122858
+    },
+    {
+      "penalty": "L1",
+      "C": 0.1,
+      "nonzero_weights": 19,
+      "n_weights": 47,
+      "fields_used": 16,
+      "dropped_fields": [
+        "DeviceProtection",
+        "MonthlyCharges",
+        "Partner",
+        "PhoneService",
+        "TotalCharges",
+        "gender",
+        "n_services"
+      ],
+      "oof_ap": 0.6599973426630348,
+      "oof_auc": 0.8456834046968189,
+      "oof_f1": 0.638561686298822,
+      "threshold": 0.3732134173921743,
+      "oof_brier": 0.13488651682321626
+    },
+    {
+      "penalty": "L1",
+      "C": 0.3,
+      "nonzero_weights": 23,
+      "n_weights": 47,
+      "fields_used": 18,
+      "dropped_fields": [
+        "DeviceProtection",
+        "MonthlyCharges",
+        "Partner",
+        "avg_monthly_charge",
+        "n_services"
+      ],
+      "oof_ap": 0.6614859068999063,
+      "oof_auc": 0.8459591082782989,
+      "oof_f1": 0.6348750359092215,
+      "threshold": 0.3240993976779415,
+      "oof_brier": 0.13464212333719755
+    },
+    {
+      "penalty": "L1",
+      "C": 1.0,
+      "nonzero_weights": 26,
+      "n_weights": 47,
+      "fields_used": 21,
+      "dropped_fields": [
+        "avg_monthly_charge",
+        "n_services"
+      ],
+      "oof_ap": 0.6618986626922332,
+      "oof_auc": 0.846001288017318,
+      "oof_f1": 0.6364659538548115,
+      "threshold": 0.30954868109532824,
+      "oof_brier": 0.13462159127335385
+    },
+    {
+      "penalty": "L1",
+      "C": 10.0,
+      "nonzero_weights": 28,
+      "n_weights": 47,
+      "fields_used": 22,
+      "dropped_fields": [
+        "PhoneService"
+      ],
+      "oof_ap": 0.6623118477780937,
+      "oof_auc": 0.8460696482840038,
+      "oof_f1": 0.634032634032634,
+      "threshold": 0.3374705887120536,
+      "oof_brier": 0.13456647283654463
+    },
+    {
+      "penalty": "Elastic net 0.5",
+      "C": 0.01,
+      "nonzero_weights": 15,
+      "n_weights": 47,
+      "fields_used": 14,
+      "dropped_fields": [
+        "DeviceProtection",
+        "Partner",
+        "PhoneService",
+        "StreamingMovies",
+        "StreamingTV",
+        "TotalCharges",
+        "charge_change",
+        "gender",
+        "n_services"
+      ],
+      "oof_ap": 0.6473230720332429,
+      "oof_auc": 0.8395290413967472,
+      "oof_f1": 0.6306913996627319,
+      "threshold": 0.3068623175059723,
+      "oof_brier": 0.1391392414029994
+    },
+    {
+      "penalty": "Elastic net 0.5",
+      "C": 0.03,
+      "nonzero_weights": 19,
+      "n_weights": 47,
+      "fields_used": 16,
+      "dropped_fields": [
+        "DeviceProtection",
+        "Partner",
+        "PhoneService",
+        "TotalCharges",
+        "charge_change",
+        "gender",
+        "n_services"
+      ],
+      "oof_ap": 0.658149228454721,
+      "oof_auc": 0.8444391831998586,
+      "oof_f1": 0.6349206349206349,
+      "threshold": 0.3858027301281607,
+      "oof_brier": 0.13561566574338552
+    },
+    {
+      "penalty": "Elastic net 0.5",
+      "C": 0.1,
+      "nonzero_weights": 26,
+      "n_weights": 47,
+      "fields_used": 18,
+      "dropped_fields": [
+        "DeviceProtection",
+        "Partner",
+        "TotalCharges",
+        "gender",
+        "n_services"
+      ],
+      "oof_ap": 0.6607296410495326,
+      "oof_auc": 0.8458800818707118,
+      "oof_f1": 0.636085626911315,
+      "threshold": 0.3628938332962588,
+      "oof_brier": 0.13476445817982435
+    },
+    {
+      "penalty": "Elastic net 0.5",
+      "C": 1.0,
+      "nonzero_weights": 36,
+      "n_weights": 47,
+      "fields_used": 23,
+      "dropped_fields": [],
+      "oof_ap": 0.6617551775317162,
+      "oof_auc": 0.845953290383262,
+      "oof_f1": 0.6359785371364022,
+      "threshold": 0.31229859060791115,
+      "oof_brier": 0.13464413720763405
+    }
+  ],
+  "thresholds": [
+    {
+      "threshold_p": 0.2,
+      "equivalent_linear_score_z": -1.3862943611198906,
+      "flagged": 2693,
+      "flagged_share": 0.4779907703230387,
+      "precision": 0.47679168213887857,
+      "recall": 0.8588628762541806,
+      "f1": 0.6131805157593123
+    },
+    {
+      "threshold_p": 0.3,
+      "equivalent_linear_score_z": -0.8472978603872036,
+      "flagged": 2098,
+      "flagged_share": 0.3723819666311679,
+      "precision": 0.5433746425166825,
+      "recall": 0.7625418060200669,
+      "f1": 0.6345672140272752
+    },
+    {
+      "threshold_p": 0.37320123964021956,
+      "equivalent_linear_score_z": -0.5185077421325669,
+      "flagged": 1732,
+      "flagged_share": 0.30741924032658857,
+      "precision": 0.5935334872979214,
+      "recall": 0.6876254180602007,
+      "f1": 0.6371242640223117
+    },
+    {
+      "threshold_p": 0.4,
+      "equivalent_linear_score_z": -0.4054651081081643,
+      "flagged": 1596,
+      "flagged_share": 0.2832800851970181,
+      "precision": 0.6071428571428571,
+      "recall": 0.6481605351170568,
+      "f1": 0.626981559365901
+    },
+    {
+      "threshold_p": 0.5,
+      "equivalent_linear_score_z": 0.0,
+      "flagged": 1167,
+      "flagged_share": 0.2071352502662407,
+      "precision": 0.6700942587832048,
+      "recall": 0.5230769230769231,
+      "f1": 0.5875281743050338
+    },
+    {
+      "threshold_p": 0.6,
+      "equivalent_linear_score_z": 0.4054651081081642,
+      "flagged": 767,
+      "flagged_share": 0.13613773517926872,
+      "precision": 0.7249022164276402,
+      "recall": 0.37190635451505016,
+      "f1": 0.4916003536693192
+    }
+  ]
+}
