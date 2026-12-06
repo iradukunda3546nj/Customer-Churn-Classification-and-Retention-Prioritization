@@ -130,9 +130,28 @@ Evidence references point to generated reports (`data_audit.md`, `experiments.md
       zero weight: its information is carried by fiber, the streaming add-ons and
       avg_monthly_charge. Predictions on training rows correlate 0.994 with v1.1; 96% of
       customers get the same flag and the top-20% lists overlap 94%.
-    - *Compatibility:* models saved before this option existed (v1.0, v1.1) still load: a
-      missing setting means "all four engineered features".
+    - *Superseded files:* the v1.0 and v1.1 artifacts were later removed to keep the repository
+      clean. Their recorded test results stay in `src/config.py` (`PREVIOUS_VERSIONS`).
     - **Disclosure:** third evaluation of the test split (see `test_evaluation.md`).
+
+16. **Web delivery as a static site that scores in the browser (no model change).**
+    - *Why:* free hosting (Cloudflare Pages) with no server that sleeps or holds customer files.
+      The final model is linear, so the whole pipeline can be exported exactly as numbers.
+    - *How:* `python -m src.export_web` writes the scaler means and scales, one-hot levels, weights,
+      threshold and explanation baseline to `web/public/data/model.json`. It refuses to run if the
+      fingerprints or the pipeline structure differ, and it re-checks every record before writing.
+      `web/src/lib/` re-implements validation, features and scoring.
+    - *Verified:* automated parity on all 7,043 records (risk within 1e-12, identical flags and
+      ranks), 215 validation cases with identical messages, CSV parsing against pandas, and
+      end-to-end browser tests on desktop and mobile. The build fails if parity fails.
+    - *Displayed figures* come only from the exported files (see `web/README.md`, "What is shown").
+      Observed churn labels and predicted risk are kept in separate, labelled sections. The sample
+      customers page uses the held-out test split with its labels removed.
+
+17. **Non-finite numbers rejected (validation fix found while porting).** pandas reads `inf`,
+    `Infinity` and overflowing values such as `1e400` as numbers, so they previously passed
+    validation. `validate_and_clean` now reports them as "must be numeric". The source data has none,
+    so training, the split and the frozen model are unaffected (fingerprints unchanged).
 
 ## Encoding (verified in the saved pipeline; guarded by `test_encoding_never_imposes_order_on_categories`)
 | fields | treatment | why |

@@ -1,0 +1,140 @@
+[
+ {
+  "name": "quoted comma and quote",
+  "text": "a,b,c\n\"x, y\",\"say \"\"hi\"\"\",3\n",
+  "columns": [
+   "a",
+   "b",
+   "c"
+  ],
+  "rows": [
+   [
+    "x, y",
+    "say \"hi\"",
+    "3"
+   ]
+  ]
+ },
+ {
+  "name": "crlf and no final newline",
+  "text": "a,b\r\n1,2\r\n3,4",
+  "columns": [
+   "a",
+   "b"
+  ],
+  "rows": [
+   [
+    "1",
+    "2"
+   ],
+   [
+    "3",
+    "4"
+   ]
+  ]
+ },
+ {
+  "name": "blank lines skipped",
+  "text": "a,b\n\n1,2\n\n\n3,4\n",
+  "columns": [
+   "a",
+   "b"
+  ],
+  "rows": [
+   [
+    "1",
+    "2"
+   ],
+   [
+    "3",
+    "4"
+   ]
+  ]
+ },
+ {
+  "name": "utf8 bom",
+  "text": "﻿a,b\n1,2\n",
+  "columns": [
+   "a",
+   "b"
+  ],
+  "rows": [
+   [
+    "1",
+    "2"
+   ]
+  ]
+ },
+ {
+  "name": "empty fields",
+  "text": "a,b,c\n,,\n1,,3\n",
+  "columns": [
+   "a",
+   "b",
+   "c"
+  ],
+  "rows": [
+   [
+    "",
+    "",
+    ""
+   ],
+   [
+    "1",
+    "",
+    "3"
+   ]
+  ]
+ },
+ {
+  "name": "spaces kept",
+  "text": "a,b\n  x , y \n",
+  "columns": [
+   "a",
+   "b"
+  ],
+  "rows": [
+   [
+    "  x ",
+    " y "
+   ]
+  ]
+ },
+ {
+  "name": "quoted newline",
+  "text": "a,b\n\"line1\nline2\",2\n",
+  "columns": [
+   "a",
+   "b"
+  ],
+  "rows": [
+   [
+    "line1\nline2",
+    "2"
+   ]
+  ]
+ },
+ {
+  "name": "only header",
+  "text": "a,b\n",
+  "columns": [
+   "a",
+   "b"
+  ],
+  "rows": []
+ },
+ {
+  "name": "unicode",
+  "text": "a,b\nCafé,日本\n",
+  "columns": [
+   "a",
+   "b"
+  ],
+  "rows": [
+   [
+    "Café",
+    "日本"
+   ]
+  ]
+ }
+]

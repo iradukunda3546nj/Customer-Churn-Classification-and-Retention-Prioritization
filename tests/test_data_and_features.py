@@ -61,6 +61,9 @@ def test_blank_total_charges_with_positive_tenure_rejected(raw):
     ("SeniorCitizen", "2", "0 or 1"),
     ("TotalCharges", "-10", ">= 0"),
     ("customerID", " ", "is empty"),
+    ("MonthlyCharges", "inf", "'MonthlyCharges' must be numeric"),
+    ("tenure", "Infinity", "'tenure' must be numeric"),
+    ("TotalCharges", "1e400", "'TotalCharges' must be numeric"),
 ])
 def test_invalid_values_rejected_with_clear_message(raw, col, value, message):
     rec = _one_valid_record(raw)
