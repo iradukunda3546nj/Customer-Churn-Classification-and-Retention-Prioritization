@@ -1,13 +1,28 @@
 # Customer churn prioritisation (Telco Customer Churn)
 
+**Jean Claude IRADUKUNDA (cleveri)** · 04-638 A Programming for Data Analytics, CMU-Africa · Final Project
+
+## Sources of help and AI Use Statement
+
+
+
+**AI Use Statement.**
+- **Tool:** Claude (Anthropic)
+- **Purpose:** brainstorming the problem and finding the dataset URL (proposal stage); then
+  writing and debugging code for the data validatio  and API modules, the tests,  and the web dashboard; setting up the Cloudflare
+  deployment; 
+- **What I changed or verified:** I provided the project logic: the analytical question, the
+  data-cleaning and modelling decisions, the selection rule and the acceptance criteria. I
+  reviewed the code, evaluated the results Claude produced, ran and checked the dashboard, and
+  refined wherever outputs were unclear or wrong .
+
+
+## Overview
+
 Helps a retention manager decide **which customers to contact first** when outreach capacity is
 limited. A frozen, calibrated L1 (lasso) logistic-regression pipeline scores each customer's churn risk.
 Customers can then be ranked by risk or by a risk × monthly-charge *priority indicator*, and each
 score comes with an explanation grounded in the model.
-
-> Status: analysis, modelling, evaluation, the inference module and the **web dashboard**
-> (`web/`, a static site that scores in the browser) are complete and tested. Hosting target:
-> Cloudflare at `churn.zolilabs.com`. See [Web dashboard and deployment](#web-dashboard-and-deployment).
 
 ## Results at a glance (held-out test set, 1,409 customers)
 
@@ -25,6 +40,9 @@ files removed) are shown for comparison; their recorded test results are kept in
 | Average precision | 0.631 | 0.631 | 0.633 | 0.600 |
 | Recall in top-20% by risk | 0.497 | 0.495 | 0.497 | 0.471 |
 | Calibration (ECE) | 0.012 | 0.019 | 0.017 | n/a |
+
+Accuracy (v1.2, test): 77.6%, against 73.5% for never predicting churn, which is why selection
+used churn-class metrics. Confusion matrix (test): 839 TN, 196 FP, 120 FN, 254 TP.
 
 Proposal acceptance criteria (unchanged), v1.2: F1 ≥ 0.60 **met**; ROC-AUC ≥ 0.83 **met**;
 F1 ≥ baseline + 0.03 **not met** (+0.011; 95% bootstrap interval −0.013 to +0.036).
@@ -47,8 +65,11 @@ show that outreach reduces churn.
 ```
 data/raw/                 WA_Fn-UseC_-Telco-Customer-Churn.csv (source data, never modified)
 data/splits/test_ids.csv  the recorded held-out customer IDs
-docs/                     project proposal and guide.pdf (chronological walkthrough)
-src/                      Python package (all logic lives here)
+docs/                     project proposal
+run.py                    single entry point: predict | serve | test | train | evaluate | all
+app/main.py               FastAPI service (/, /health, /predict, /predict/batch); loads the saved model once
+app/record_demo.py        records real requests/responses against the running API -> reports/api_demo.md
+src/                      Python package (all analytics logic lives here)
   config.py               paths, seeds, split sizes, acceptance criteria, selection rule
   data.py                 load, validate & clean (shared by training and inference), split
   features.py             FeatureBuilder: stateless feature construction (pipeline step 1)
@@ -62,13 +83,27 @@ src/                      Python package (all logic lives here)
   inference.py            ChurnModel: score, rank, select by capacity, explain
   export_web.py           exports the frozen model + verified figures for the web app
   plotting.py             shared figure style
-web/                      static dashboard (Vite, plain JS): browser scoring, tests, Cloudflare config
-notebooks/01_eda.ipynb    exploratory analysis (training split only, executed)
-reports/                  data_audit.md, experiments.md, test_evaluation.md, decisions.md, figures/
-models/                   churn_model.joblib, baseline_3feature.joblib, model_metadata.json
-tests/                    pytest suite (48 tests, incl. web export and browser parity)
-test.ipynb                original scratch notebook (kept as is)
+web/                      extension: static dashboard (Vite, plain JS), browser scoring, tests, Cloudflare config
+notebooks/01_eda.ipynb    exploratory analysis with outputs (training split only)
+reports/                  data_audit, experiments, test_evaluation, decisions, api_demo, test_run.txt, figures/
+report/                   technical report: Overleaf source (overleaf/), figure script, number and word checks
+models/                   churn_model.joblib (final pipeline), baseline_3feature.joblib, model_metadata.json
+tests/                    pytest suite (55 tests: validation, features, metrics, inference, API, web parity)
 ```
+
+### Classes and responsibilities
+
+| Class | Module | Responsibility |
+|---|---|---|
+| `FeatureBuilder` | `src/features.py` | scikit-learn transformer (inherits `BaseEstimator`, `TransformerMixin`): stateless feature construction, first pipeline step, options tunable by grid search |
+| `ChurnModel` | `src/inference.py` | dataclass that composes the fitted pipeline with threshold, version and explanation baseline; `load` (version check), `score`, `explain` |
+| `InputValidationError` | `src/data.py` | `ValueError` subclass carrying every input problem, so callers report all of them at once |
+| `ChurnPredictionService` | `app/main.py` | owns a `ChurnModel` in a private attribute (composition, encapsulation); turns validated API records into responses |
+| `CustomerRecord`, `BatchRequest`, `PredictResponse`, `BatchResponse`, `HealthResponse` | `app/main.py` | pydantic schemas: request validation (types, required fields) and documented responses |
+
+Module flow: `data` (validate, clean, split) → `features` + `models` (pipeline: `FeatureBuilder` →
+`ColumnTransformer` → estimator) → `train` (CV, grid search, selection, freeze) → `evaluate_test`
+(one-shot test) → `inference.ChurnModel` → `app` (API) / `export_web` (dashboard).
 
 ## Setup
 
@@ -79,17 +114,30 @@ every package at these versions.
 On Windows, `python` on the PATH may point to a different interpreter without these packages.
 Use an *Anaconda Prompt* (or `conda activate base`) so `python` is Anaconda's.
 
-Without Anaconda (e.g. on the server):
+Clean environment (Python 3.14):
 ```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -r requirements-dev.txt    # or requirements.txt for scoring only
+python -m venv .venv
+.venv\Scripts\activate                 # Windows;  macOS/Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt    # or requirements.txt for scoring and the API only
+python run.py test                     # 55 tests should pass
 ```
 The saved model must be loaded with **scikit-learn 1.9.0**. `ChurnModel.load()` refuses to run
 with any other version, rather than risk silently different predictions.
 
-## Reproduce everything
+## Run
 
-Run from the project root, in this order:
+```bash
+python run.py predict                  # inference: score + rank the sample of held-out customers -> outputs/outreach_list.csv
+python run.py predict --input my_customers.csv --capacity 200 --rank-by priority
+python run.py serve                    # start the API at http://127.0.0.1:8000 (docs at /docs)
+python run.py test                     # run the test suite
+python run.py train                    # reproduce: audit -> CV comparison/selection/freeze -> reports (~7-10 min)
+python run.py all                      # train, then predict (one command for training + inference)
+```
+
+## Reproduce everything (individual steps)
+
+Run from the project root, in this order (`run.py train` and `run.py evaluate` wrap these):
 
 ```bash
 python -m src.audit           # data audit                       (~5 s)
@@ -99,7 +147,7 @@ python -m src.report          # render Markdown reports
 python -m src.collinearity    # collinearity / penalty diagnostics (~40 s, training split only)
 jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb
 python -m src.export_web      # export model + figures for web/ (after any re-training)
-python -m pytest              # 48 tests
+python -m pytest              # 55 tests
 ```
 
 - `src.train` writes the test IDs, re-checks them, and never reads the test rows. It records
@@ -147,11 +195,41 @@ Ranking: score descending, ties broken by customerID ascending. Invalid input ra
   simpler model was preferred each time.
 - Explanations are grouped by concept because charges and services are collinear (R² = 0.999).
 
-## Web dashboard and deployment
+## Deployment API (FastAPI)
+
+```bash
+python run.py serve          # or: uvicorn app.main:app --port 8000
+```
+The saved pipeline `models/churn_model.joblib` is loaded **once**, at startup; requests never
+retrain. Interactive documentation: <http://127.0.0.1:8000/docs>.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /` | service description and endpoint list |
+| `GET /health` | status, model name, version (1.2.0) and threshold |
+| `POST /predict` | one customer → `churn_risk`, `flagged`, `priority_indicator`, grouped explanation |
+| `POST /predict/batch` | up to 1,000 customers → ranked list by `risk` or `priority`, optional `capacity` (extension) |
+
+Example (fields and spellings as in the source CSV; `TotalCharges` may be `null` only when `tenure` is 0):
+```bash
+curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" -d "{\"customerID\":\"DEMO-0001\",\"gender\":\"Female\",\"SeniorCitizen\":0,\"Partner\":\"Yes\",\"Dependents\":\"No\",\"tenure\":2,\"PhoneService\":\"Yes\",\"MultipleLines\":\"No\",\"InternetService\":\"Fiber optic\",\"OnlineSecurity\":\"No\",\"OnlineBackup\":\"No\",\"DeviceProtection\":\"No\",\"TechSupport\":\"No\",\"StreamingTV\":\"Yes\",\"StreamingMovies\":\"No\",\"Contract\":\"Month-to-month\",\"PaperlessBilling\":\"Yes\",\"PaymentMethod\":\"Electronic check\",\"MonthlyCharges\":85.5,\"TotalCharges\":171.0}"
+```
+
+Invalid input returns **HTTP 422** listing every problem: pydantic rejects missing fields and
+wrong types; then `validate_and_clean` (the same function used in training) rejects unknown
+categories, negative or fractional tenure, invalid charges, a blank TotalCharges with tenure > 0,
+inconsistent service fields and duplicate IDs. Nothing is silently defaulted, and records are
+never logged.
+
+**Recorded demonstration** (three valid inputs, one invalid input, one batch request, against the
+running server): [reports/api_demo.md](reports/api_demo.md) (raw: `reports/api_demo.json`).
+Re-record with `python run.py serve` and, in a second terminal, `python -m app.record_demo`.
+
+## Web dashboard (extension)
 
 `web/` is a static dashboard (overview, single and CSV batch scoring, ranked downloadable lists,
-explanations, model evaluation and limitations). The model is exported to JSON by
-`python -m src.export_web` and evaluated in the browser, so no Python server is needed and customer
+explanations, model evaluation and limitations), live at <https://churn.zolilabs.com>. The model is
+exported to JSON by `python -m src.export_web` and evaluated in the browser, so uploaded customer
 files never leave the user's device. Browser and Python predictions are identical within 1e-12 on all
 7,043 records (automated tests; the web build fails if they don't).
 
@@ -163,5 +241,28 @@ provenance and test descriptions: [web/README.md](web/README.md).
 ## Data
 
 Telco Customer Churn, IBM sample data (fictional company), via Kaggle
-(<https://www.kaggle.com/datasets/blastchar/telco-customer-churn>). 7,043 customers, 21 columns.
+(<https://www.kaggle.com/datasets/blastchar/telco-customer-churn>, version 1; licence shown on
+Kaggle: "Data files © Original Authors"). 7,043 customers, 21 columns. The same file is
+published by IBM at <https://github.com/IBM/telco-customer-churn-on-icp4d>
+(`data/Telco-Customer-Churn.csv`, byte-identical after line-ending normalisation), a repository
+released under the Apache License 2.0, which permits redistribution with attribution; the CSV is
+therefore included in `data/raw/`.
 SHA-256 of the CSV is recorded in `reports/data_audit.json` and `models/model_metadata.json`.
+
+**If the CSV is not included:** download `WA_Fn-UseC_-Telco-Customer-Churn.csv` from the Kaggle page
+(or `Telco-Customer-Churn.csv` from the IBM repository and rename it) and place it at
+`data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv`. `src.evaluate_test` checks the file's fingerprint.
+
+## Limitations
+
+- The company is fictional and the data is an undated snapshot: scores are associations, not
+  validated next-month forecasts, and need fresh validation before any real use.
+- The F1 gain over the three-feature baseline (+0.011) missed the proposal's +0.03 criterion.
+- The test split was evaluated three times (v1.0-v1.2), so the final test figures are not a fully
+  untouched estimate.
+- Individual probabilities are uncertain even though calibration holds on average; SeniorCitizen
+  and Dependents carry small weights, so outreach should be checked for unfair effects.
+- Nothing here shows that contacting customers prevents churn or saves money; the priority
+  indicator is a ranking aid, and explanations describe the model, not customer behaviour.
+- The API caps a batch at 1,000 customers and has no authentication; it is meant for local or
+  internal use.

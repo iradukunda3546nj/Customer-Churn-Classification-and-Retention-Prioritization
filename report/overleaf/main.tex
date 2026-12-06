@@ -1,0 +1,172 @@
+% ---------------------------------------------------------------------------
+% Technical report: customer churn classification and retention prioritization
+% Compile on Overleaf with pdfLaTeX; bibliography with BibTeX (IEEEtran.bst included).
+% Layout per the brief: 12 pt Times-style text, 1-inch margins, single spacing,
+% black text on white; the live-demonstration link is the only coloured text.
+% The main text lies between the markers MAIN-TEXT-START and MAIN-TEXT-END (used for the word count).
+% ---------------------------------------------------------------------------
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}            % Times New Roman equivalent
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{titlesec}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\graphicspath{{figures/}}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\titleformat{\section}{\normalsize\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+\pagestyle{plain}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+% =========================================================================== TITLE BLOCK
+\begin{titlepage}
+\centering
+\vspace*{0.6cm}
+\includegraphics[width=4.2cm]{cmu-a.png}\par
+\vspace{1.3cm}
+{\Large\bfseries Programming for Data Analytics (04-638 A)\par}
+\vspace{0.25cm}
+{\large Final Project, Part 3: Technical Report\par}
+\vspace{1.8cm}
+\rule{0.8\textwidth}{0.8pt}\par
+\vspace{0.5cm}
+{\LARGE\bfseries Prioritizing Customers for\\[4pt] Retention Outreach\par}
+\vspace{0.35cm}
+{\large\itshape Churn classification on the IBM Telco Customer Churn data\par}
+\vspace{0.5cm}
+\rule{0.8\textwidth}{0.8pt}\par
+\vspace{1.8cm}
+{\large\bfseries Jean Claude IRADUKUNDA\par}
+\vspace{0.25cm}
+{\normalsize Andrew ID: cleveri\par}
+\vspace{1.2cm}
+{\normalsize\textbf{Live demonstration:} \href{https://churn.zolilabs.com}{\textcolor{blue}{https://churn.zolilabs.com}}\par}
+\vfill
+\begin{tabular}{rl}
+\textbf{Course:} & 04-638 A Programming for Data Analytics, Fall 2026 \\
+\textbf{Instructor:} & Prof.\ George Okeyo \\
+\textbf{Project type:} & Classification \\
+\textbf{Date:} & 6 December 2026 \\
+\end{tabular}
+\par\vspace{0.6cm}
+{\small Carnegie Mellon University Africa\par}
+\end{titlepage}
+\setcounter{page}{1}
+
+% MAIN-TEXT-START
+\section{Problem definition and dataset justification}
+I started with this question: if a telecommunications company cannot contact every customer, whom should it contact first? The Telco Customer Churn dataset on Kaggle~\cite{kaggle_telco} suited this question because it includes account details and churn outcomes. It comes from IBM's fictional company data~\cite{ibm_telco_repo}: 7,043 customers, 19 possible predictors and 1,869 churners (26.5\%). \code{Churn} records whether a customer left within the last month. Without dates, I cannot test a future 30-day prediction. My aim is to estimate risk and rank customer profiles for review. I set three success criteria: churn F1 $\geq$ 0.60, ROC-AUC $\geq$ 0.83, and F1 at least 0.03 above logistic regression using Contract, tenure and MonthlyCharges.
+
+\section{Python data-structure choices}
+Three choices helped keep the code clear. A dictionary, \code{CATEGORICAL\_LEVELS}, provides allowed values by column; tuples prevent editing individual entries. A list in \code{validate\_and\_clean} collects all input errors, so users can fix them together. Sets in \code{load\_split} compare saved and recreated test IDs without depending on their order, while detecting missing or added customers.
+
+\section{OOP architecture and maintainability}
+I separated input checks, feature construction, training and prediction so I could test each part independently. \code{FeatureBuilder} inherits from scikit-learn's \code{BaseEstimator} and \code{TransformerMixin}~\cite{pedregosa2011}, which lets grid search adjust its settings. \code{ChurnModel} keeps the trained pipeline and threshold together and checks inputs before scoring. \code{InputValidationError} holds the errors. \code{ChurnPredictionService} uses this model to answer API requests, with \code{CustomerRecord} defining the required fields. Python marks internal attributes by naming convention rather than blocking access. There are 55 pytest tests for these components.
+
+\section{Data-quality issues and preprocessing decisions}
+\code{TotalCharges} loaded as text because 11 values were blank. Each belonged to a customer with tenure 0, so I treated these as not yet billed and used 0. A median would assign charges without evidence; deleting rows would lose new customers. I kept the 22 repeated profiles because their IDs differed and some had different outcomes. Service checks found 1,526 customers without internet and 682 without phone service. Merging the service categories did not meaningfully improve validation results, so I kept them. I retained valid extreme values and excluded \code{customerID} from prediction.
+
+The pipeline standardizes numbers and turns categories into indicator columns using one-hot encoding. I also derived \code{tenure\_group} and \code{avg\_monthly\_charge}.
+
+\section{EDA findings and implications}
+The training data showed clear differences (Figure~\ref{fig:eda}). Churn was 42.7\% for month-to-month contracts, 11.1\% for one-year and 2.9\% for two-year contracts. It was 47.3\% during the first year and 9.9\% after four years, supporting tenure groups. Services explained 99.9\% of the variation in MonthlyCharges, making their separate effects hard to interpret. I therefore grouped services and charges in explanations. These patterns do not prove that changing a contract would prevent churn.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_eda.pdf}
+\caption{Observed churn rate by (a) contract type and (b) tenure group, training split only ($n = 5{,}634$). Each bar
+shows the group's churn rate, with its size ($n$) below; darker bars lie above the overall training churn rate of
+26.5\% (dashed line).}
+\label{fig:eda}
+\end{figure}
+
+\section{Candidate models and rationale}
+I compared logistic regression, random forest and gradient boosting~\cite{pedregosa2011}. Logistic regression is easy to explain, but some patterns need derived features. Random forest combines trees to capture more complex relationships~\cite{breiman2001}; boosting adds trees to improve earlier predictions~\cite{friedman2001}. Both are harder to explain. The baselines were always predicting no churn and the three-feature logistic model. Since most customers stayed, accuracy could hide missed churners. Precision measures how many flagged customers churned, recall measures how many churners were found, and F1 balances both.
+
+\section{Cross-validation and hyperparameter-tuning strategy}
+A stratified 80/20 split (seed 42) kept similar churn proportions in 5,634 training and 1,409 test customers. I compared settings on the same five training folds using average precision (AP), which summarizes precision and recall across thresholds. Grid search covered logistic C $\in$ \{0.01, 0.1, 1, 10\}; forest depth \{8, 16, none\}, minimum leaf \{1, 5, 20\} and features per split \{square root, 0.5\}; boosting learning rate \{0.03, 0.1\}, iterations \{100, 300\}, leaves \{7, 31\} and minimum leaf \{20, 50\}, plus class weighting and four feature variants. Thresholds maximized F1 on out-of-fold (OOF) predictions, made for customers excluded from each fold's training. Reusing these results for selection makes validation scores somewhat optimistic.
+
+\section{Final model-selection decision and evidence}
+Random forest had the highest OOF F1 (0.638 $\pm$ 0.016 across folds), compared with 0.634 $\pm$ 0.016 for logistic regression and 0.632 $\pm$ 0.012 for boosting (Table~\ref{tab:results}A). My rule, set before training, preferred a simpler model within 0.01 F1 and 0.01 ROC-AUC of the best. Logistic regression met this rule. Small gaps do not prove the models are equivalent.
+
+I then checked overlapping features. An L1 penalty~\cite{tibshirani1996} set many weights to zero with similar validation performance. After removing two derived features with zero weights, I reselected C = 0.1 on training data. The one-standard-error rule~\cite{hastie2009} chose the strongest penalty within one standard error of the best AP. This left 45 encoded inputs, 18 with non-zero weights. Figure~\ref{fig:threshold} shows F1 peaking at 0.637 when risk $\geq$ 0.373 is flagged.
+
+On the test set (Table~\ref{tab:results}B, Figure~\ref{fig:confusion}), the model flagged 450 customers: 254 churners and 196 non-churners, missing 120 churners. Selecting the top 20\% (282 customers) reaches 49.7\% of churners. F1 0.617 and ROC-AUC 0.842 met two criteria, but the baseline gain, +0.011 (95\% bootstrap interval $-0.013$ to $+0.036$), missed the third. Two earlier versions had used this test split (F1 0.626 and 0.621). Later choices used training data, but known test results limit its independence.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_threshold.pdf}
+\caption{Precision, recall and churn-class F1 against the decision threshold, from 5-fold out-of-fold predictions of the
+final configuration on the training split. The dash-dotted line marks the selected threshold (0.373), where F1 is
+highest (0.637); the dotted line is the share of customers flagged (30.7\% at that threshold).}
+\label{fig:threshold}
+\end{figure}
+
+\begin{table}[!htb]
+\centering
+\caption{Model comparison. Panel A: validation, pooled 5-fold out-of-fold predictions on the training split (5,634
+customers); $\pm$ is the fold standard deviation of F1. Panel B: final-version test results (1,409 customers,
+374 churners). Each model uses its own threshold chosen on training data. Top-20\%: share of all churners found among
+the highest-ranked 20\% of customers. Acc.: accuracy. Prec.: precision. ECE: expected calibration error (lower is better).}
+\label{tab:results}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Model & Thresh. & Acc. & Prec. & Recall & F1 & ROC-AUC & AP & Top-20\% & ECE \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{A. Validation (training split, out-of-fold)}}\\
+Majority class & -- & 0.735 & 0.000 & 0.000 & 0.000 & 0.500 & 0.265 & 0.204 & -- \\
+Logistic, 3 features & 0.495 & 0.728 & 0.492 & 0.806 & 0.611 $\pm$ 0.007 & 0.826 & 0.615 & 0.479 & 0.168 \\
+Logistic, all features (L2) & 0.353 & 0.783 & 0.573 & 0.709 & 0.634 $\pm$ 0.016 & 0.846 & 0.662 & 0.516 & 0.012 \\
+Random forest & 0.290 & 0.761 & 0.534 & 0.792 & 0.638 $\pm$ 0.016 & 0.848 & 0.663 & 0.502 & 0.015 \\
+Gradient boosting & 0.540 & 0.764 & 0.539 & 0.763 & 0.632 $\pm$ 0.012 & 0.846 & 0.665 & 0.510 & 0.138 \\
+Final: logistic, L1 (v1.2) & 0.373 & 0.792 & 0.594 & 0.688 & 0.637 & 0.846 & 0.661 & 0.510 & 0.008 \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{B. Final test (held-out split, evaluated after selection)}}\\
+Final: logistic, L1 (v1.2) & 0.373 & 0.776 & 0.564 & 0.679 & 0.617 & 0.842 & 0.631 & 0.497 & 0.012 \\
+Logistic, 3 features & 0.495 & 0.724 & 0.488 & 0.797 & 0.605 & 0.824 & 0.600 & 0.471 & -- \\
+Majority class & -- & 0.735 & 0.000 & 0.000 & 0.000 & 0.500 & 0.265 & 0.201 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_confusion.pdf}
+\caption{Confusion matrices on the held-out test split (1,409 customers, 374 churners) for (a) the final model and (b)
+the three-feature baseline, each at its own threshold chosen on training data. Counts are those recorded by the
+final-version test evaluation; this split was also used for earlier versions.}
+\label{fig:confusion}
+\end{figure}
+
+\section{Potential data leakage and prevention}
+Learning scaling and encoding from the full dataset could let test information influence training. My pipeline fits these steps within each training fold. Thresholds also use training predictions only. File checksums detect changes to saved artifacts before evaluation. Thirteen test customers share a training customer's profile; excluding them changed test F1 by under 0.001. Without dates, I still cannot confirm that every input was available before churn.
+
+\section{Deployment architecture and input validation}
+The public dashboard is deployed from GitHub through Cloudflare~\cite{cloudflare_assets}. Users enter details or upload a CSV. The browser loads exported model parameters, applies preprocessing and returns ranked scores; customer files stay on the device. Build tests compare browser scores with Python outputs on all 7,043 records within $10^{-12}$. Separately, my local FastAPI service loads the saved model once and answers single or batch prediction requests. Both implementations reject invalid categories, charges, tenure, service combinations and duplicate IDs. A blank TotalCharges is allowed only at tenure 0. Errors identify the problems; the API returns HTTP 422. Recorded requests demonstrate its responses.
+
+\section{Limitations, risks, and ethical considerations}
+The model needs validation on real company data. Its scores have no tested prediction period, and individual outcomes remain uncertain. Demographic inputs require checks for unfair treatment, even where weights are zero. Customer files also need careful handling. Repeated test use limits the reported evidence. A high score does not show that a retention offer will work, and risk multiplied by monthly charges is a ranking measure, not proven savings.
+
+\section{Improvement for 100\texorpdfstring{$\times$}{x} more data}
+With about 704,000 customers, I expect training time and memory to be concerns: the original search fits 1,560 pipelines (312 configurations $\times$ five folds). I would process chunks and stop testing weak settings early through successive halving. The API caps a batch at 1,000 customers; browser uploads stop at 20~MB. Larger files would need queued background jobs and chunked scoring. I have not implemented or benchmarked these changes.
+
+% MAIN-TEXT-END
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
