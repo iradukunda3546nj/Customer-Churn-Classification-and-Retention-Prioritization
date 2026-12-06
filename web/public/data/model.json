@@ -1,0 +1,630 @@
+{
+ "export_schema": 1,
+ "model": {
+  "version": "1.2.0",
+  "name": "logreg_l1",
+  "description": "Logistic regression with L1 (lasso) penalty",
+  "C": 0.1,
+  "frozen_at_utc": "2026-12-06T07:37:57+00:00",
+  "scikit_learn": "1.9.0",
+  "artifact_sha256": "1b574b2bc14dde2e57d638be7118351b895ff89df70dc72f53a1c8289ee68721",
+  "data_sha256": "88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a",
+  "threshold": 0.37320123964021956,
+  "threshold_policy": "maximise churn F1 on pooled 5-fold OOF training scores; flag if score >= threshold",
+  "ranking_policy": "score desc, ties by customerID asc; top 20% = first ceil(0.2*n)",
+  "non_zero_weights": 18,
+  "n_inputs": 45
+ },
+ "input": {
+  "id_column": "customerID",
+  "target_column": "Churn",
+  "feature_columns": [
+   "gender",
+   "SeniorCitizen",
+   "Partner",
+   "Dependents",
+   "tenure",
+   "PhoneService",
+   "MultipleLines",
+   "InternetService",
+   "OnlineSecurity",
+   "OnlineBackup",
+   "DeviceProtection",
+   "TechSupport",
+   "StreamingTV",
+   "StreamingMovies",
+   "Contract",
+   "PaperlessBilling",
+   "PaymentMethod",
+   "MonthlyCharges",
+   "TotalCharges"
+  ],
+  "numeric_columns": [
+   "SeniorCitizen",
+   "tenure",
+   "MonthlyCharges",
+   "TotalCharges"
+  ],
+  "categorical_levels": {
+   "gender": [
+    "Female",
+    "Male"
+   ],
+   "Partner": [
+    "No",
+    "Yes"
+   ],
+   "Dependents": [
+    "No",
+    "Yes"
+   ],
+   "PhoneService": [
+    "No",
+    "Yes"
+   ],
+   "MultipleLines": [
+    "No",
+    "Yes",
+    "No phone service"
+   ],
+   "InternetService": [
+    "DSL",
+    "Fiber optic",
+    "No"
+   ],
+   "OnlineSecurity": [
+    "No",
+    "Yes",
+    "No internet service"
+   ],
+   "OnlineBackup": [
+    "No",
+    "Yes",
+    "No internet service"
+   ],
+   "DeviceProtection": [
+    "No",
+    "Yes",
+    "No internet service"
+   ],
+   "TechSupport": [
+    "No",
+    "Yes",
+    "No internet service"
+   ],
+   "StreamingTV": [
+    "No",
+    "Yes",
+    "No internet service"
+   ],
+   "StreamingMovies": [
+    "No",
+    "Yes",
+    "No internet service"
+   ],
+   "Contract": [
+    "Month-to-month",
+    "One year",
+    "Two year"
+   ],
+   "PaperlessBilling": [
+    "No",
+    "Yes"
+   ],
+   "PaymentMethod": [
+    "Bank transfer (automatic)",
+    "Credit card (automatic)",
+    "Electronic check",
+    "Mailed check"
+   ]
+  },
+  "internet_addons": [
+   "OnlineSecurity",
+   "OnlineBackup",
+   "DeviceProtection",
+   "TechSupport",
+   "StreamingTV",
+   "StreamingMovies"
+  ]
+ },
+ "features": {
+  "engineered": [
+   "tenure_group",
+   "avg_monthly_charge"
+  ],
+  "tenure_bins": [
+   -1,
+   12,
+   24,
+   48,
+   null
+  ],
+  "tenure_labels": [
+   "0-12",
+   "13-24",
+   "25-48",
+   "49+"
+  ]
+ },
+ "preprocess": {
+  "numeric": [
+   {
+    "name": "SeniorCitizen",
+    "mean": 0.16329428470003549,
+    "scale": 0.3696339558053876
+   },
+   {
+    "name": "tenure",
+    "mean": 32.48509052183174,
+    "scale": 24.56656301538815
+   },
+   {
+    "name": "MonthlyCharges",
+    "mean": 64.92996095136671,
+    "scale": 30.13543057600663
+   },
+   {
+    "name": "TotalCharges",
+    "mean": 2299.33468228612,
+    "scale": 2279.001996496138
+   },
+   {
+    "name": "avg_monthly_charge",
+    "mean": 64.9381441301606,
+    "scale": 30.22218932557974
+   }
+  ],
+  "categorical": [
+   {
+    "name": "gender",
+    "categories": [
+     "Female",
+     "Male"
+    ],
+    "drop": 0
+   },
+   {
+    "name": "Partner",
+    "categories": [
+     "No",
+     "Yes"
+    ],
+    "drop": 0
+   },
+   {
+    "name": "Dependents",
+    "categories": [
+     "No",
+     "Yes"
+    ],
+    "drop": 0
+   },
+   {
+    "name": "PhoneService",
+    "categories": [
+     "No",
+     "Yes"
+    ],
+    "drop": 0
+   },
+   {
+    "name": "MultipleLines",
+    "categories": [
+     "No",
+     "No phone service",
+     "Yes"
+    ],
+    "drop": null
+   },
+   {
+    "name": "InternetService",
+    "categories": [
+     "DSL",
+     "Fiber optic",
+     "No"
+    ],
+    "drop": null
+   },
+   {
+    "name": "OnlineSecurity",
+    "categories": [
+     "No",
+     "No internet service",
+     "Yes"
+    ],
+    "drop": null
+   },
+   {
+    "name": "OnlineBackup",
+    "categories": [
+     "No",
+     "No internet service",
+     "Yes"
+    ],
+    "drop": null
+   },
+   {
+    "name": "DeviceProtection",
+    "categories": [
+     "No",
+     "No internet service",
+     "Yes"
+    ],
+    "drop": null
+   },
+   {
+    "name": "TechSupport",
+    "categories": [
+     "No",
+     "No internet service",
+     "Yes"
+    ],
+    "drop": null
+   },
+   {
+    "name": "StreamingTV",
+    "categories": [
+     "No",
+     "No internet service",
+     "Yes"
+    ],
+    "drop": null
+   },
+   {
+    "name": "StreamingMovies",
+    "categories": [
+     "No",
+     "No internet service",
+     "Yes"
+    ],
+    "drop": null
+   },
+   {
+    "name": "Contract",
+    "categories": [
+     "Month-to-month",
+     "One year",
+     "Two year"
+    ],
+    "drop": null
+   },
+   {
+    "name": "PaperlessBilling",
+    "categories": [
+     "No",
+     "Yes"
+    ],
+    "drop": 0
+   },
+   {
+    "name": "PaymentMethod",
+    "categories": [
+     "Bank transfer (automatic)",
+     "Credit card (automatic)",
+     "Electronic check",
+     "Mailed check"
+    ],
+    "drop": null
+   },
+   {
+    "name": "tenure_group",
+    "categories": [
+     "0-12",
+     "13-24",
+     "25-48",
+     "49+"
+    ],
+    "drop": null
+   }
+  ]
+ },
+ "feature_names": [
+  "num__SeniorCitizen",
+  "num__tenure",
+  "num__MonthlyCharges",
+  "num__TotalCharges",
+  "num__avg_monthly_charge",
+  "cat__gender_Male",
+  "cat__Partner_Yes",
+  "cat__Dependents_Yes",
+  "cat__PhoneService_Yes",
+  "cat__MultipleLines_No",
+  "cat__MultipleLines_No phone service",
+  "cat__MultipleLines_Yes",
+  "cat__InternetService_DSL",
+  "cat__InternetService_Fiber optic",
+  "cat__InternetService_No",
+  "cat__OnlineSecurity_No",
+  "cat__OnlineSecurity_No internet service",
+  "cat__OnlineSecurity_Yes",
+  "cat__OnlineBackup_No",
+  "cat__OnlineBackup_No internet service",
+  "cat__OnlineBackup_Yes",
+  "cat__DeviceProtection_No",
+  "cat__DeviceProtection_No internet service",
+  "cat__DeviceProtection_Yes",
+  "cat__TechSupport_No",
+  "cat__TechSupport_No internet service",
+  "cat__TechSupport_Yes",
+  "cat__StreamingTV_No",
+  "cat__StreamingTV_No internet service",
+  "cat__StreamingTV_Yes",
+  "cat__StreamingMovies_No",
+  "cat__StreamingMovies_No internet service",
+  "cat__StreamingMovies_Yes",
+  "cat__Contract_Month-to-month",
+  "cat__Contract_One year",
+  "cat__Contract_Two year",
+  "cat__PaperlessBilling_Yes",
+  "cat__PaymentMethod_Bank transfer (automatic)",
+  "cat__PaymentMethod_Credit card (automatic)",
+  "cat__PaymentMethod_Electronic check",
+  "cat__PaymentMethod_Mailed check",
+  "cat__tenure_group_0-12",
+  "cat__tenure_group_13-24",
+  "cat__tenure_group_25-48",
+  "cat__tenure_group_49+"
+ ],
+ "feature_source": [
+  "SeniorCitizen",
+  "tenure",
+  "MonthlyCharges",
+  "TotalCharges",
+  "avg_monthly_charge",
+  "gender",
+  "Partner",
+  "Dependents",
+  "PhoneService",
+  "MultipleLines",
+  "MultipleLines",
+  "MultipleLines",
+  "InternetService",
+  "InternetService",
+  "InternetService",
+  "OnlineSecurity",
+  "OnlineSecurity",
+  "OnlineSecurity",
+  "OnlineBackup",
+  "OnlineBackup",
+  "OnlineBackup",
+  "DeviceProtection",
+  "DeviceProtection",
+  "DeviceProtection",
+  "TechSupport",
+  "TechSupport",
+  "TechSupport",
+  "StreamingTV",
+  "StreamingTV",
+  "StreamingTV",
+  "StreamingMovies",
+  "StreamingMovies",
+  "StreamingMovies",
+  "Contract",
+  "Contract",
+  "Contract",
+  "PaperlessBilling",
+  "PaymentMethod",
+  "PaymentMethod",
+  "PaymentMethod",
+  "PaymentMethod",
+  "tenure_group",
+  "tenure_group",
+  "tenure_group",
+  "tenure_group"
+ ],
+ "coef": [
+  0.06266545578898021,
+  -0.6198001898794697,
+  0.0,
+  0.0,
+  0.05163517244676722,
+  0.0,
+  0.0,
+  -0.1490522550919916,
+  0.0,
+  -0.3175980870751194,
+  0.0,
+  0.0,
+  0.0,
+  0.7948951870719203,
+  0.0,
+  0.3859979320343934,
+  0.0,
+  0.0,
+  0.11703069020302911,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.3183232416989546,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.22440554271646365,
+  0.0,
+  0.0,
+  0.22656007684911317,
+  0.7098989455401372,
+  0.0,
+  -0.5483885347884621,
+  0.33619625592748204,
+  0.0,
+  0.0,
+  0.34750665265709424,
+  0.0,
+  0.3679399543161906,
+  -0.08669492090402753,
+  -0.08917354047416641,
+  0.0
+ ],
+ "intercept": -2.952824369009797,
+ "explanation_background": [
+  6.388807362685871e-16,
+  -7.429074907413632e-17,
+  -2.117187819767959e-16,
+  1.923283052953768e-17,
+  2.5589911604157406e-16,
+  0.5028399006034788,
+  0.48438054668086616,
+  0.29801206957756476,
+  0.9007809726659567,
+  0.47657082002129925,
+  0.09921902733404331,
+  0.42421015264465745,
+  0.3438054668086617,
+  0.44071707490237844,
+  0.2154774582889599,
+  0.4964501242456514,
+  0.2154774582889599,
+  0.2880724174653887,
+  0.4334398296059638,
+  0.2154774582889599,
+  0.3510827121050763,
+  0.4387646432374867,
+  0.2154774582889599,
+  0.3457578984735534,
+  0.49183528576499824,
+  0.2154774582889599,
+  0.2926872559460419,
+  0.3951011714589989,
+  0.2154774582889599,
+  0.38942137025204115,
+  0.3935037273695421,
+  0.2154774582889599,
+  0.39101881434149804,
+  0.5505857294994675,
+  0.20820021299254526,
+  0.24121405750798722,
+  0.5912318068867589,
+  0.2208022719204828,
+  0.21529996450124245,
+  0.33564075257365994,
+  0.22825701100461485,
+  0.3083067092651757,
+  0.14518991835285766,
+  0.22896698615548455,
+  0.31753638622648206
+ ],
+ "explanation_groups": {
+  "Contract": [
+   "Contract"
+  ],
+  "Tenure": [
+   "tenure",
+   "tenure_group",
+   "TotalCharges"
+  ],
+  "Services & monthly charges": [
+   "PhoneService",
+   "MultipleLines",
+   "InternetService",
+   "OnlineSecurity",
+   "OnlineBackup",
+   "DeviceProtection",
+   "TechSupport",
+   "StreamingTV",
+   "StreamingMovies",
+   "n_services",
+   "MonthlyCharges",
+   "avg_monthly_charge",
+   "charge_change"
+  ],
+  "Payment & billing": [
+   "PaymentMethod",
+   "PaperlessBilling"
+  ],
+  "Customer profile": [
+   "gender",
+   "SeniorCitizen",
+   "Partner",
+   "Dependents"
+  ]
+ },
+ "field_use": {
+  "gender": {
+   "direct_weight": false,
+   "via_engineered": []
+  },
+  "SeniorCitizen": {
+   "direct_weight": true,
+   "via_engineered": []
+  },
+  "Partner": {
+   "direct_weight": false,
+   "via_engineered": []
+  },
+  "Dependents": {
+   "direct_weight": true,
+   "via_engineered": []
+  },
+  "tenure": {
+   "direct_weight": true,
+   "via_engineered": [
+    "tenure_group",
+    "avg_monthly_charge"
+   ]
+  },
+  "PhoneService": {
+   "direct_weight": false,
+   "via_engineered": []
+  },
+  "MultipleLines": {
+   "direct_weight": true,
+   "via_engineered": []
+  },
+  "InternetService": {
+   "direct_weight": true,
+   "via_engineered": []
+  },
+  "OnlineSecurity": {
+   "direct_weight": true,
+   "via_engineered": []
+  },
+  "OnlineBackup": {
+   "direct_weight": true,
+   "via_engineered": []
+  },
+  "DeviceProtection": {
+   "direct_weight": false,
+   "via_engineered": []
+  },
+  "TechSupport": {
+   "direct_weight": true,
+   "via_engineered": []
+  },
+  "StreamingTV": {
+   "direct_weight": true,
+   "via_engineered": []
+  },
+  "StreamingMovies": {
+   "direct_weight": true,
+   "via_engineered": []
+  },
+  "Contract": {
+   "direct_weight": true,
+   "via_engineered": []
+  },
+  "PaperlessBilling": {
+   "direct_weight": true,
+   "via_engineered": []
+  },
+  "PaymentMethod": {
+   "direct_weight": true,
+   "via_engineered": []
+  },
+  "MonthlyCharges": {
+   "direct_weight": false,
+   "via_engineered": [
+    "avg_monthly_charge"
+   ]
+  },
+  "TotalCharges": {
+   "direct_weight": false,
+   "via_engineered": [
+    "avg_monthly_charge"
+   ]
+  }
+ }
+}

@@ -93,10 +93,11 @@ def _row_label(idx: object) -> str:
 def _parse_numeric(series: pd.Series, col: str, issues: list[str]) -> pd.Series:
     as_text = series.astype(str).str.strip()
     parsed = pd.to_numeric(as_text.where(as_text != ""), errors="coerce")
-    bad = parsed.isna() & (as_text != "")
+    # pandas reads 'inf', 'Infinity' and overflowing values such as '1e400' as +/-inf: reject them.
+    bad = (parsed.isna() & (as_text != "")) | np.isinf(parsed)
     for idx in series.index[bad]:
         issues.append(f"{_row_label(idx)}: '{col}' must be numeric")
-    return parsed
+    return parsed.where(~np.isinf(parsed))
 
 
 def validate_and_clean(df: pd.DataFrame, require_target: bool = False) -> pd.DataFrame:

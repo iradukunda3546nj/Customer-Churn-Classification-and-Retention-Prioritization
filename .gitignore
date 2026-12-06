@@ -7,3 +7,6 @@ __pycache__/
 # Uploaded/scored customer files must never be committed.
 uploads/
 outputs/
+# Web app build output and dependencies (rebuilt by Cloudflare Pages).
+web/node_modules/
+web/dist/

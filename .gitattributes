@@ -1,0 +1,5 @@
+# Files that are fingerprinted (SHA-256) must have identical bytes on every platform,
+# so Git must never convert their line endings.
+data/** -text
+models/** -text
+reports/*.json -text

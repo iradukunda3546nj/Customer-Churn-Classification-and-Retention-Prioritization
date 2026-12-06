@@ -5,9 +5,9 @@ limited. A frozen, calibrated L1 (lasso) logistic-regression pipeline scores eac
 Customers can then be ranked by risk or by a risk × monthly-charge *priority indicator*, and each
 score comes with an explanation grounded in the model.
 
-> Status: analysis, modelling, evaluation and the inference module are complete and tested.
-> The FastAPI service, Streamlit UI and deployment (Linode + Cloudflare) are the **next
-> phase** and are not built yet. See [Deployment path](#deployment-path).
+> Status: analysis, modelling, evaluation, the inference module and the **web dashboard**
+> (`web/`, a static site that scores in the browser) are complete and tested. Hosting target:
+> Cloudflare at `churn.zolilabs.com`. See [Web dashboard and deployment](#web-dashboard-and-deployment).
 
 ## Results at a glance (held-out test set, 1,409 customers)
 
@@ -59,12 +59,14 @@ src/                      Python package (all logic lives here)
   evaluate_test.py        one-shot frozen test evaluation -> reports/test_evaluation.json
   report.py               renders experiments.md and test_evaluation.md from the JSON
   collinearity.py         VIF, exact dependencies, drop-group information test, L1/elastic net -> reports/collinearity.md
-  inference.py            ChurnModel: score, rank, select by capacity, explain (used by the API)
+  inference.py            ChurnModel: score, rank, select by capacity, explain
+  export_web.py           exports the frozen model + verified figures for the web app
   plotting.py             shared figure style
+web/                      static dashboard (Vite, plain JS): browser scoring, tests, Cloudflare config
 notebooks/01_eda.ipynb    exploratory analysis (training split only, executed)
 reports/                  data_audit.md, experiments.md, test_evaluation.md, decisions.md, figures/
 models/                   churn_model.joblib, baseline_3feature.joblib, model_metadata.json
-tests/                    pytest suite (41 tests)
+tests/                    pytest suite (48 tests, incl. web export and browser parity)
 test.ipynb                original scratch notebook (kept as is)
 ```
 
@@ -96,7 +98,8 @@ python -m src.evaluate_test   # one-shot test evaluation         (~5 s)
 python -m src.report          # render Markdown reports
 python -m src.collinearity    # collinearity / penalty diagnostics (~40 s, training split only)
 jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb
-python -m pytest              # 41 tests
+python -m src.export_web      # export model + figures for web/ (after any re-training)
+python -m pytest              # 48 tests
 ```
 
 - `src.train` writes the test IDs, re-checks them, and never reads the test rows. It records
@@ -106,7 +109,7 @@ python -m pytest              # 41 tests
   only be evaluated again if the data or code actually changed.
 - Re-training in a clean copy reproduced the same selection, threshold and predictions (max difference 0.0 over all 7,043 rows).
 
-## Using the model (what the API will wrap)
+## Using the model from Python
 
 ```python
 import pandas as pd
@@ -144,20 +147,18 @@ Ranking: score descending, ties broken by customerID ascending. Invalid input ra
   simpler model was preferred each time.
 - Explanations are grouped by concept because charges and services are collinear (R² = 0.999).
 
-## Deployment path
+## Web dashboard and deployment
 
-**Not yet done.** Planned next phase, reusing `src/inference.py` unchanged:
+`web/` is a static dashboard (overview, single and CSV batch scoring, ranked downloadable lists,
+explanations, model evaluation and limitations). The model is exported to JSON by
+`python -m src.export_web` and evaluated in the browser, so no Python server is needed and customer
+files never leave the user's device. Browser and Python predictions are identical within 1e-12 on all
+7,043 records (automated tests; the web build fails if they don't).
 
-1. `api/` FastAPI app: load `ChurnModel` once at startup. Endpoints for single-customer and
-   CSV batch scoring, capacity selection, explanations, CSV download, and `/model` (version,
-   evaluation summary, limitations from `model_metadata.json` / reports). Uploaded files are
-   processed in memory and not logged.
-2. `app/` Streamlit UI calling the API.
-3. Container (Docker, `python:3.14-slim`, pinned requirements) run by uvicorn behind nginx on
-   the Linode VPS. DNS/TLS via Cloudflare for zolilabs.com (proxied record, origin
-   certificate, "Full (strict)" SSL). Secrets come from environment variables only.
-4. Smoke tests against the deployed URL: health check, one known customer's score equals the
-   local score.
+Hosting: Cloudflare Workers static assets (Workers Builds) connected to this GitHub repository
+(root directory `web`, build command `npm run build`, deploy command `npx wrangler deploy`), with
+custom domain `churn.zolilabs.com`. Full details, metric
+provenance and test descriptions: [web/README.md](web/README.md).
 
 ## Data
 

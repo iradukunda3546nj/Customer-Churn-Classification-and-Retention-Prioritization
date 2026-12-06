@@ -1,0 +1,455 @@
+{
+ "export_schema": 1,
+ "model_version": "1.2.0",
+ "sources": {
+  "data_file": "data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv",
+  "data_sha256": "88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a",
+  "model_metadata": "models/model_metadata.json",
+  "model_artifact_sha256": "1b574b2bc14dde2e57d638be7118351b895ff89df70dc72f53a1c8289ee68721",
+  "test_evaluation": "reports/test_evaluation.json",
+  "test_evaluation_sha256": "086988c6cfc3e158981c13caf43ec387b18c31c08337349e0e0133feb23ba9c1",
+  "test_evaluated_at_utc": "2026-12-06T07:38:36+00:00",
+  "frozen_at_utc": "2026-12-06T07:37:57+00:00",
+  "generated_by": "python -m src.export_web"
+ },
+ "observed": {
+  "description": "Historical churn labels in the full sample dataset (all customers). These are observed outcomes, not model predictions.",
+  "n": 7043,
+  "churners": 1869,
+  "rate": 0.2653698707936959,
+  "by": {
+   "Contract": [
+    {
+     "level": "Month-to-month",
+     "n": 3875,
+     "churners": 1655,
+     "rate": 0.4270967741935484
+    },
+    {
+     "level": "One year",
+     "n": 1473,
+     "churners": 166,
+     "rate": 0.11269517990495587
+    },
+    {
+     "level": "Two year",
+     "n": 1695,
+     "churners": 48,
+     "rate": 0.02831858407079646
+    }
+   ],
+   "InternetService": [
+    {
+     "level": "Fiber optic",
+     "n": 3096,
+     "churners": 1297,
+     "rate": 0.4189276485788114
+    },
+    {
+     "level": "DSL",
+     "n": 2421,
+     "churners": 459,
+     "rate": 0.1895910780669145
+    },
+    {
+     "level": "No",
+     "n": 1526,
+     "churners": 113,
+     "rate": 0.07404980340760157
+    }
+   ],
+   "tenure_group": [
+    {
+     "level": "0-12",
+     "n": 2186,
+     "churners": 1037,
+     "rate": 0.47438243366880145
+    },
+    {
+     "level": "13-24",
+     "n": 1024,
+     "churners": 294,
+     "rate": 0.287109375
+    },
+    {
+     "level": "25-48",
+     "n": 1594,
+     "churners": 325,
+     "rate": 0.2038895859473024
+    },
+    {
+     "level": "49+",
+     "n": 2239,
+     "churners": 213,
+     "rate": 0.09513175524787852
+    }
+   ],
+   "PaymentMethod": [
+    {
+     "level": "Bank transfer (automatic)",
+     "n": 1544,
+     "churners": 258,
+     "rate": 0.16709844559585493
+    },
+    {
+     "level": "Credit card (automatic)",
+     "n": 1522,
+     "churners": 232,
+     "rate": 0.15243101182654403
+    },
+    {
+     "level": "Electronic check",
+     "n": 2365,
+     "churners": 1071,
+     "rate": 0.4528541226215645
+    },
+    {
+     "level": "Mailed check",
+     "n": 1612,
+     "churners": 308,
+     "rate": 0.19106699751861042
+    }
+   ]
+  }
+ },
+ "split": {
+  "seed": 42,
+  "test_size": 0.2,
+  "train_rows": 5634,
+  "test_rows": 1409
+ },
+ "cv": {
+  "description": "Pooled 5-fold out-of-fold scores on the training split",
+  "metrics": {
+   "n": 5634,
+   "n_churn": 1495,
+   "threshold": 0.37320123964021956,
+   "n_flagged": 1732,
+   "precision": 0.5935334872979214,
+   "recall": 0.6876254180602007,
+   "f1": 0.6371242640223117,
+   "roc_auc": 0.8457150799031321,
+   "average_precision": 0.6608443532132425,
+   "brier": 0.13486375165980732,
+   "top_k": 1127,
+   "top_recall": 0.5096989966555184,
+   "top_precision": 0.676131322094055,
+   "confusion_matrix": {
+    "tn": 3435,
+    "fp": 704,
+    "fn": 467,
+    "tp": 1028
+   }
+  },
+  "calibration": {
+   "ece": 0.008305180329072298,
+   "brier": 0.13486375165980732
+  }
+ },
+ "test": {
+  "description": "Held-out 20% test split, evaluated with the frozen model and threshold",
+  "selected": {
+   "n": 1409,
+   "n_churn": 374,
+   "threshold": 0.37320123964021956,
+   "n_flagged": 450,
+   "precision": 0.5644444444444444,
+   "recall": 0.679144385026738,
+   "f1": 0.616504854368932,
+   "roc_auc": 0.8417499806246609,
+   "average_precision": 0.6310156397923742,
+   "brier": 0.13803198239989783,
+   "top_k": 282,
+   "top_recall": 0.49732620320855614,
+   "top_precision": 0.6595744680851063,
+   "confusion_matrix": {
+    "tn": 839,
+    "fp": 196,
+    "fn": 120,
+    "tp": 254
+   }
+  },
+  "baseline_3feature": {
+   "n": 1409,
+   "n_churn": 374,
+   "threshold": 0.495451503399349,
+   "n_flagged": 611,
+   "precision": 0.4877250409165303,
+   "recall": 0.7967914438502673,
+   "f1": 0.6050761421319797,
+   "roc_auc": 0.8241171303831151,
+   "average_precision": 0.5998906910852502,
+   "brier": 0.1770530224642534,
+   "top_k": 282,
+   "top_recall": 0.47058823529411764,
+   "top_precision": 0.624113475177305,
+   "confusion_matrix": {
+    "tn": 722,
+    "fp": 313,
+    "fn": 76,
+    "tp": 298
+   }
+  },
+  "majority_baseline": {
+   "n": 1409,
+   "n_churn": 374,
+   "threshold": 0.5,
+   "n_flagged": 0,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "roc_auc": 0.5,
+   "average_precision": 0.2654364797728886,
+   "brier": 0.2654364797728886,
+   "top_k": 282,
+   "top_recall": 0.20053475935828877,
+   "top_precision": 0.26595744680851063,
+   "confusion_matrix": {
+    "tn": 1035,
+    "fp": 0,
+    "fn": 374,
+    "tp": 0
+   }
+  },
+  "acceptance_criteria": {
+   "test_f1_ge_0.60": {
+    "value": 0.616504854368932,
+    "target": 0.6,
+    "met": true
+   },
+   "test_roc_auc_ge_0.83": {
+    "value": 0.8417499806246609,
+    "target": 0.83,
+    "met": true
+   },
+   "f1_gain_over_3feature_ge_0.03": {
+    "value": 0.011428712236952299,
+    "target": 0.03,
+    "met": false
+   }
+  },
+  "all_criteria_met": false,
+  "bootstrap_95ci": {
+   "f1": [
+    0.580405563414022,
+    0.6502463054187192
+   ],
+   "roc_auc": [
+    0.8187432509235578,
+    0.8622509300162752
+   ],
+   "f1_gain_over_baseline": [
+    -0.013433663691498784,
+    0.036436512333527175
+   ],
+   "share_of_resamples_gain_ge_0.03": 0.078
+  },
+  "calibration": {
+   "ece": 0.0122533661372473,
+   "table": {
+    "n": [
+     141,
+     141,
+     141,
+     141,
+     141,
+     140,
+     141,
+     141,
+     141,
+     141
+    ],
+    "mean_predicted": [
+     0.0119,
+     0.0276,
+     0.0519,
+     0.093,
+     0.1554,
+     0.2302,
+     0.336,
+     0.4505,
+     0.5812,
+     0.7373
+    ],
+    "observed_rate": [
+     0.0142,
+     0.0071,
+     0.0426,
+     0.0993,
+     0.1702,
+     0.2571,
+     0.3262,
+     0.4184,
+     0.5816,
+     0.7376
+    ],
+    "gap": [
+     0.0023,
+     -0.0206,
+     -0.0093,
+     0.0063,
+     0.0148,
+     0.0269,
+     -0.0098,
+     -0.0321,
+     0.0004,
+     0.0002
+    ]
+   }
+  },
+  "test_set_use": {
+   "times_test_split_evaluated_including_this": 3,
+   "previous": [
+    {
+     "version": "1.0.0",
+     "model": "logreg_full (L2, C=10, 47 inputs)",
+     "selected": {
+      "threshold": 0.3530587267640571,
+      "precision": 0.55741127348643,
+      "recall": 0.713903743315508,
+      "f1": 0.6260257913247362,
+      "roc_auc": 0.8413263065436979,
+      "average_precision": 0.6333403189558598,
+      "top_recall": 0.49732620320855614,
+      "brier": 0.13802550699479152
+     },
+     "all_criteria_met": false
+    },
+    {
+     "version": "1.1.0",
+     "model": "logreg_l1 (L1, C=0.03, 47 inputs, 17 non-zero)",
+     "selected": {
+      "threshold": 0.33766019126590396,
+      "precision": 0.5418326693227091,
+      "recall": 0.7272727272727273,
+      "f1": 0.6210045662100456,
+      "roc_auc": 0.8403032886408845,
+      "average_precision": 0.6311847788624818,
+      "top_recall": 0.4946524064171123,
+      "brier": 0.13847679474345115
+     },
+     "all_criteria_met": false
+    }
+   ],
+   "disclosure": "This test split was already evaluated 2 time(s) before (versions v1.0.0, v1.1.0). The later changes (v1.1: L2 -> L1 penalty; v1.2: removal of two zero-weight engineered features) were made for simplicity at equivalent training-CV performance, and their settings were chosen on training CV only. They were decided after earlier test results were known, so these test figures are not a fully untouched estimate."
+  }
+ },
+ "drivers": {
+  "description": "Mean absolute grouped log-odds contribution over the held-out test customers (how much each group moves scores away from the average training profile). Model behaviour, not causes.",
+  "n": 1409,
+  "groups": [
+   {
+    "group": "Contract",
+    "mean_abs_log_odds": 0.49509212737714714
+   },
+   {
+    "group": "Tenure",
+    "mean_abs_log_odds": 0.6660948111933908
+   },
+   {
+    "group": "Services & monthly charges",
+    "mean_abs_log_odds": 0.7185017578103703
+   },
+   {
+    "group": "Payment & billing",
+    "mean_abs_log_odds": 0.2020498520105975
+   },
+   {
+    "group": "Customer profile",
+    "mean_abs_log_odds": 0.07504588981041158
+   }
+  ]
+ },
+ "weights": [
+  {
+   "feature": "cat__InternetService_Fiber optic",
+   "source": "InternetService",
+   "weight": 0.7948951870719203
+  },
+  {
+   "feature": "cat__Contract_Month-to-month",
+   "source": "Contract",
+   "weight": 0.7098989455401372
+  },
+  {
+   "feature": "num__tenure",
+   "source": "tenure",
+   "weight": -0.6198001898794697
+  },
+  {
+   "feature": "cat__Contract_Two year",
+   "source": "Contract",
+   "weight": -0.5483885347884621
+  },
+  {
+   "feature": "cat__OnlineSecurity_No",
+   "source": "OnlineSecurity",
+   "weight": 0.3859979320343934
+  },
+  {
+   "feature": "cat__tenure_group_0-12",
+   "source": "tenure_group",
+   "weight": 0.3679399543161906
+  },
+  {
+   "feature": "cat__PaymentMethod_Electronic check",
+   "source": "PaymentMethod",
+   "weight": 0.34750665265709424
+  },
+  {
+   "feature": "cat__PaperlessBilling_Yes",
+   "source": "PaperlessBilling",
+   "weight": 0.33619625592748204
+  },
+  {
+   "feature": "cat__TechSupport_No",
+   "source": "TechSupport",
+   "weight": 0.3183232416989546
+  },
+  {
+   "feature": "cat__MultipleLines_No",
+   "source": "MultipleLines",
+   "weight": -0.3175980870751194
+  },
+  {
+   "feature": "cat__StreamingMovies_Yes",
+   "source": "StreamingMovies",
+   "weight": 0.22656007684911317
+  },
+  {
+   "feature": "cat__StreamingTV_Yes",
+   "source": "StreamingTV",
+   "weight": 0.22440554271646365
+  },
+  {
+   "feature": "cat__Dependents_Yes",
+   "source": "Dependents",
+   "weight": -0.1490522550919916
+  },
+  {
+   "feature": "cat__OnlineBackup_No",
+   "source": "OnlineBackup",
+   "weight": 0.11703069020302911
+  },
+  {
+   "feature": "cat__tenure_group_25-48",
+   "source": "tenure_group",
+   "weight": -0.08917354047416641
+  },
+  {
+   "feature": "cat__tenure_group_13-24",
+   "source": "tenure_group",
+   "weight": -0.08669492090402753
+  },
+  {
+   "feature": "num__SeniorCitizen",
+   "source": "SeniorCitizen",
+   "weight": 0.06266545578898021
+  },
+  {
+   "feature": "num__avg_monthly_charge",
+   "source": "avg_monthly_charge",
+   "weight": 0.05163517244676722
+  }
+ ]
+}
