@@ -7,7 +7,7 @@ score comes with an explanation grounded in the model.
 
 > Status: analysis, modelling, evaluation, the inference module and the **web dashboard**
 > (`web/`, a static site that scores in the browser) are complete and tested. Hosting target:
-> Cloudflare Pages at `churn.zolilabs.com`. See [Web dashboard and deployment](#web-dashboard-and-deployment).
+> Cloudflare at `churn.zolilabs.com`. See [Web dashboard and deployment](#web-dashboard-and-deployment).
 
 ## Results at a glance (held-out test set, 1,409 customers)
 
@@ -155,8 +155,9 @@ explanations, model evaluation and limitations). The model is exported to JSON b
 files never leave the user's device. Browser and Python predictions are identical within 1e-12 on all
 7,043 records (automated tests; the web build fails if they don't).
 
-Hosting: Cloudflare Pages connected to this GitHub repository (root directory `web`, build command
-`npm run build`, output `dist`), with custom domain `churn.zolilabs.com`. Full details, metric
+Hosting: Cloudflare Workers static assets (Workers Builds) connected to this GitHub repository
+(root directory `web`, build command `npm run build`, deploy command `npx wrangler deploy`), with
+custom domain `churn.zolilabs.com`. Full details, metric
 provenance and test descriptions: [web/README.md](web/README.md).
 
 ## Data

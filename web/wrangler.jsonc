@@ -1,0 +1,13 @@
+// Cloudflare Workers static-assets deployment (Workers Builds, connected to GitHub).
+// No server code: the Worker only serves the files that `npm run build` writes to dist/.
+// dist/_headers (from public/_headers) supplies the security and caching headers.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must match the project name in the Cloudflare dashboard.
+  "name": "customer-churn-classification-and-retention-prioritization",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  },
+  "observability": { "enabled": false }
+}

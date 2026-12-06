@@ -6,7 +6,7 @@ model's evaluation and limitations. It is a static site: **the model runs in the
 there is no Python server to keep awake. Customer files are processed on the user's device and
 are never uploaded.
 
-Target hosting: Cloudflare Pages (free plan), deployed from GitHub, at `churn.zolilabs.com`.
+Target hosting: Cloudflare (Workers static assets, free plan), deployed from GitHub, at `churn.zolilabs.com`.
 
 ## How it works
 
@@ -93,17 +93,24 @@ npm run dev         # local development server
 After re-training or re-evaluating the model: `python -m src.export_web`, then commit `web/public/data`
 and `web/tests/fixtures`.
 
-## Deployment (Cloudflare Pages, GitHub-connected)
+## Deployment (Cloudflare Workers static assets, GitHub-connected)
+
+Deployed with Workers Builds from the GitHub repository. `wrangler.jsonc` serves `dist/` as static
+assets; there is no server code. On the free plan, static asset requests are not billed.
 
 | Setting | Value |
 |---|---|
+| Repository | `iradukunda3546nj/Customer-Churn-Classification-and-Retention-Prioritization` |
+| Project (Worker) name | `customer-churn-classification-and-retention-prioritization` (must equal `name` in `wrangler.jsonc`) |
 | Production branch | `main` |
-| Framework preset | None |
-| Root directory | `web` |
+| Root directory / path | `web` |
 | Build command | `npm run build` (runs the parity tests; a failing test fails the deployment) |
-| Build output directory | `dist` |
+| Deploy command | `npx wrangler deploy` (uses the pinned wrangler in `package.json`) |
+| Non-production branch command | `npx wrangler versions upload` (preview builds) |
 | Node version | `web/.node-version` = 24 (or environment variable `NODE_VERSION=24`) |
-| Custom domain | `churn.zolilabs.com` (CNAME to the project's `*.pages.dev`, added by Cloudflare) |
+| Custom domain | `churn.zolilabs.com` (Worker → Settings → Domains & Routes → Add → Custom domain) |
+
+Cloudflare Pages works too: root directory `web`, build command `npm run build`, output directory `dist`.
 
 `public/_headers` sets a strict Content-Security-Policy (`default-src 'self'`, no inline scripts or
 styles, `connect-src 'self'`), `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and caching:
