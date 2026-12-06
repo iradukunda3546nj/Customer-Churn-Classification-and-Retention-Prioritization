@@ -6,6 +6,10 @@
   // Must match the project name in the Cloudflare dashboard.
   "name": "customer-churn-classification-and-retention-prioritization",
   "compatibility_date": "2026-12-01",
+  // Preview URLs require a Worker name of at most 54 characters; this name has 61.
+  // Production (workers.dev and the custom domain) is unaffected.
+  "preview_urls": false,
+  "workers_dev": true,
   "assets": {
     "directory": "./dist"
   },
