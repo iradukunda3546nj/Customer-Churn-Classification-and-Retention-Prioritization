@@ -4,6 +4,7 @@
 //
 //   npm run build && npm run test:e2e
 //   E2E_SCREENSHOTS=<dir> npm run test:e2e   # also save full-page screenshots
+//   E2E_URL=https://churn.zolilabs.com npm run test:e2e   # test the deployed site
 //
 // Every number checked against the page is recomputed from the exported files or the Python
 // fixtures, never typed in here.
@@ -44,7 +45,10 @@ async function check(name, fn) {
   }
 }
 
-const { server, url } = await serve(join(WEB, "dist"));
+// E2E_URL=https://... tests a deployed site instead of the local dist/ build.
+const { server, url } = process.env.E2E_URL
+  ? { server: null, url: process.env.E2E_URL.replace(/\/$/, "") }
+  : await serve(join(WEB, "dist"));
 const browser = await chromium.launch({ channel: process.env.E2E_CHANNEL || "msedge", headless: true });
 const axeSource = await readFile(join(WEB, "node_modules/axe-core/axe.min.js"), "utf8");
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
@@ -57,7 +61,12 @@ async function newPage(viewport, mobile) {
   page.problems = [];
   page.on("console", (m) => { if (m.type() === "error") page.problems.push(`console: ${m.text()}`); });
   page.on("pageerror", (e) => page.problems.push(`pageerror: ${e.message}`));
-  page.on("requestfailed", (r) => page.problems.push(`requestfailed: ${r.url()}`));
+  page.on("requestfailed", (r) => {
+    const reason = r.failure()?.errorText || "";
+    // Browsers abort the favicon fetch when a test navigates away quickly; that is not a site fault.
+    if (r.url().endsWith("/favicon.svg") && reason.includes("ERR_ABORTED")) return;
+    page.problems.push(`requestfailed: ${r.url()} (${reason})`);
+  });
   return { context, page };
 }
 
@@ -316,7 +325,7 @@ await check("missing data files show an error state with retry", async () => {
 });
 
 await browser.close();
-server.close();
+server?.close();
 const failed = results.filter((r) => !r[0]);
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);
 if (minorA11y.size) console.log(`minor/moderate axe findings: ${[...minorA11y].join(", ")}`);
