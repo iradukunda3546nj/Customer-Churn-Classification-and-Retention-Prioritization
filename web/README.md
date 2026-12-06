@@ -31,8 +31,8 @@ In the browser (`src/lib/`):
 | `model.js` | the saved sklearn pipeline, `src/inference.py` | features, scaling, one-hot, logistic score, ranks, flags, priority indicator, grouped explanations |
 | `csv.js` | `pandas.read_csv(dtype=str, keep_default_na=False)` | parse/write CSV; malformed files are rejected, not padded |
 
-Pages (`src/views/`): **Dashboard** (observed history and model performance, kept in separate
-labelled sections), **Predict churn** (grouped form with all 19 inputs), **Batch scoring** (CSV
+Pages (`src/views/`): **Dashboard** (customers, observed churners and churn rate, test accuracy,
+and observed churn rates by contract, tenure, internet service and payment method), **Predict churn** (grouped form with all 19 inputs), **Batch scoring** (CSV
 upload), **At-risk customers** (the labelled sample: 1,409 held-out test customers with their churn
 labels removed), and **Model & limits**.
 
@@ -43,13 +43,15 @@ Every figure is read from the exported files; nothing is typed into the interfac
 | Shown | Source |
 |---|---|
 | Customers 7,043, churned 1,869 (26.5%), churn rate by contract / tenure group / internet / payment | `data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv`, all rows, observed labels (`dashboard.json → observed`) |
+| Model accuracy 77.6% (dashboard tile) | (TP + TN) / n of the test confusion matrix in `reports/test_evaluation.json`: 1,093 of 1,409 held-out customers; re-checked against the saved pipeline. The never-flag baseline would score 73.5%, so ROC-AUC and F1 on the Model page are the better quality measures |
 | Test ROC-AUC 0.842, F1 0.617, precision 56.4%, recall 67.9%, 450 flagged, top-20% recall 49.7%, Brier, AP, confusion matrix, calibration deciles, ECE | `reports/test_evaluation.json` (held-out 1,409 customers) |
 | Acceptance criteria (2 of 3 met; F1 gain +0.011 not met) and bootstrap intervals | `reports/test_evaluation.json` |
 | Test-set use disclosure (v1.0, v1.1 evaluated earlier) | `reports/test_evaluation.json → test_set_use` (recorded in `src/config.py`) |
 | Threshold 0.373, version, frozen date, scikit-learn version, artifact SHA-256 | `models/model_metadata.json` |
 | Training CV F1 / ROC-AUC | `models/model_metadata.json → cv_summary` |
 | Model weights (18 non-zero) | coefficients of `models/churn_model.joblib` |
-| "What moves the model's scores" | mean absolute grouped log-odds contribution over the held-out test customers |
+| "Raising / lowering the risk" for one customer | per-field log-odds contribution relative to the average training profile, (x − mean) × weight, from `model.json` (`src/lib/insights.js`); the fields add up exactly to the score |
+| "What would lower the score" (flagged customers) | the model's risk for the same record with Contract or PaymentMethod changed; only drops of at least 1 point are listed. Tested against the Python pipeline for every held-out customer and option. It is the model's score, not a measured effect of outreach |
 | Churn risk, flag, ranks, priority indicator, explanation for any record | computed in the browser from `model.json` |
 
 Separation of concepts: **observed churn** (a historical label, only from data) is never mixed with
@@ -60,8 +62,8 @@ snapshot: they are not period forecasts and do not show that outreach reduces ch
 
 Inputs: the form and uploads require all 19 fields of the training schema plus `customerID`.
 Three fields have weight 0 in v1.2 (gender, Partner, DeviceProtection), and PhoneService only decides which
-MultipleLines values are valid. The form says so beside each of them but still requires them, so a record
-scored here is exactly a valid record for the Python pipeline. When a parent service is "No", the dependent
+MultipleLines values are valid. The form still requires them (listed on the Model page), so a record scored
+here is exactly a valid record for the Python pipeline. When a parent service is "No", the dependent
 fields are set to the only valid value ("No internet service" / "No phone service"), visibly, with a note.
 
 ## Develop and test
@@ -72,7 +74,7 @@ Requires Node.js ≥ 22.12 (tested with 24.21) and, for the end-to-end tests, an
 ```bash
 cd web
 npm ci
-npm test            # parity + validation + CSV tests (237), against Python fixtures
+npm test            # parity + validation + CSV + insight tests (241), against Python fixtures
 npm run build       # runs npm test first, then builds dist/
 npm run test:e2e    # real browser, desktop 1440x900 and mobile 390x844, production headers
 npm run dev         # local development server
@@ -83,6 +85,8 @@ npm run dev         # local development server
 - `tests/validation.test.js`: 215 valid and invalid inputs (numeric edge cases such as `inf`, `1e400`,
   `0x10`, unicode whitespace, inconsistent services, duplicates, missing columns) with identical messages.
 - `tests/csv.test.js`: CSV parsing parity with pandas, malformed-file rejection.
+- `tests/insights.test.js`: per-field contributions sum to the score for all 7,043 records; every
+  "what would lower the score" figure matches the Python pipeline's risk for the changed record.
 - `e2e/run.mjs`: every page; figures match the exports; typed-in and sample customers get the Python
   score; empty form rejected field by field; dependent-field locks; filters, search, pagination,
   explanations; batch upload with downloads compared to Python; invalid/malformed files; mobile

@@ -11,10 +11,10 @@ export function pageHeader(plain, accent, subtitle, badge = null) {
   </header>`;
 }
 
-export function statTile(icon, label, value, note, tone = "") {
+export function statTile(icon, label, value, note = "", tone = "") {
   return html`<div class="tile ${tone ? `tile-${tone}` : ""}">
     <span class="tile-icon">${icon}</span>
-    <div><p class="tile-label">${label}</p><p class="tile-value">${value}</p><p class="tile-note">${note}</p></div>
+    <div><p class="tile-label">${label}</p><p class="tile-value">${value}</p>${note ? html`<p class="tile-note">${note}</p>` : ""}</div>
   </div>`;
 }
 

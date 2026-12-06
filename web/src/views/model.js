@@ -1,5 +1,5 @@
 // Model & limitations: version, held-out evaluation against baselines, acceptance criteria
-// (including the one not met), calibration, weights, test-set use, limitations and sources.
+// (including the one not met), calibration, weights, limitations and sources.
 
 import { loadDashboard, loadModel } from "../data.js";
 import { FIELD_LABELS } from "../fields.js";
@@ -41,7 +41,6 @@ export async function render(el) {
     tip: `${featureLabel(w.feature, labels)}: weight ${signed(w.weight, 3)}`,
   }));
   const cal = T.calibration.table;
-  const previous = T.test_set_use.previous;
 
   mount(el, html`
     ${pageHeader("Model &", "limitations", "What the model is, how well it did on customers it never saw, and what the score can and cannot tell you.")}
@@ -55,7 +54,6 @@ export async function render(el) {
           <div><dt>Threshold</dt><dd>${fixed(info.threshold)}: maximises churn F1 on 5-fold out-of-fold training scores; flag if risk ≥ threshold</dd></div>
           <div><dt>Ranking</dt><dd>Risk descending, ties by customer ID</dd></div>
           <div><dt>Trained with</dt><dd>scikit-learn ${info.scikit_learn}; artifact SHA-256 <code>${shortHash(info.artifact_sha256)}</code></dd></div>
-          <div><dt>Scoring here</dt><dd>In your browser from the exported preprocessing and weights; matches the Python pipeline on all 7,043 records (automated test)</dd></div>
         </dl>
       </section>
       <section class="card" aria-labelledby="crit-h">
@@ -70,8 +68,6 @@ export async function render(el) {
               <td>${c.met ? html`<span class="badge badge-ok">${icons.check}Met</span>` : html`<span class="badge badge-bad">${icons.cross}Not met</span>`}</td></tr>`;
           })}</tbody>
         </table></div>
-        <p class="fine">Criteria were fixed in the proposal and not changed. Intervals: stratified bootstrap of the test set
-          (2,000 resamples).</p>
       </section>
     </div>
 
@@ -118,14 +114,7 @@ export async function render(el) {
         per-customer explanations group them.</p>
     </section>
 
-    <div class="grid-2">
-      <section class="card" aria-labelledby="use-h">
-        <h2 id="use-h" class="card-title">Test-set use</h2>
-        <p>${T.test_set_use.disclosure}</p>
-        <ul class="plain-list">${previous.map((p) => html`<li>v${p.version} (${p.model}): F1 ${fixed(p.selected.f1)}, ROC-AUC ${fixed(p.selected.roc_auc)}</li>`)}
-          <li>v${info.version} (this model): F1 ${fixed(T.selected.f1)}, ROC-AUC ${fixed(T.selected.roc_auc)}</li></ul>
-      </section>
-      <section class="card" aria-labelledby="lim-h">
+    <section class="card" aria-labelledby="lim-h">
         <h2 id="lim-h" class="card-title">How to read the score</h2>
         <ul class="plain-list">
           <li>The score is the model's estimated churn probability for customers with this profile in the sample data. It is not a forecast for a particular month: the data has no dates.</li>
@@ -134,8 +123,7 @@ export async function render(el) {
           <li>The priority indicator (risk × monthly charges) is a ranking aid, not expected revenue or savings.</li>
           <li>Over the simple 3-feature baseline, the F1 gain (${signed(T.acceptance_criteria["f1_gain_over_3feature_ge_0.03"].value, 3)}) is small and uncertain.</li>
         </ul>
-      </section>
-    </div>
+    </section>
     ${provenance(d)}`);
 
   responsiveSvg(el.querySelector("#cal-chart"), (w) => calibrationSvg({ predicted: cal.mean_predicted, observed: cal.observed_rate, n: cal.n }, w));

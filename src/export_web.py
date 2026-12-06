@@ -355,6 +355,9 @@ def _csv_cases() -> list[dict[str, Any]]:
     return out
 
 
+WHAT_IF_FIELDS = ("Contract", "PaymentMethod")
+
+
 def build_fixtures(model: ChurnModel, spec: dict[str, Any], raw: pd.DataFrame,
                    test_ids: list[str]) -> dict[str, Any]:
     scored = model.score(raw).set_index(ID_COL)
@@ -363,6 +366,15 @@ def build_fixtures(model: ChurnModel, spec: dict[str, Any], raw: pd.DataFrame,
     test_mask = clean[ID_COL].isin(test_ids).to_numpy()
     contrib = group_contributions(model, spec, clean[test_mask])
     bg_logit = float(spec["intercept"] + np.dot(spec["explanation_background"], spec["coef"]))
+    # "What would lower the score" in the browser re-scores a record with one field changed:
+    # the pipeline's risk for every test customer under each Contract and PaymentMethod level.
+    test_clean = clean[test_mask].reset_index(drop=True)
+    what_if: dict[str, dict[str, list[float]]] = {}
+    for field in WHAT_IF_FIELDS:
+        what_if[field] = {}
+        for level in spec["input"]["categorical_levels"][field]:
+            changed = test_clean.assign(**{field: level})
+            what_if[field][level] = [float(v) for v in model.predict_risk(changed)]
     return {
         "source_csv": f"data/raw/{config.RAW_DATA_PATH.name}",
         "source_sha256": file_sha256(config.RAW_DATA_PATH),
@@ -377,6 +389,8 @@ def build_fixtures(model: ChurnModel, spec: dict[str, Any], raw: pd.DataFrame,
         "average_profile_risk": float(1 / (1 + np.exp(-bg_logit))),
         "explanation_groups": list(EXPLANATION_GROUPS),
         "explanations": {cid: c.tolist() for cid, c in zip(clean.loc[test_mask, ID_COL], contrib)},
+        "what_if_ids": test_clean[ID_COL].tolist(),
+        "what_if": what_if,
     }
 
 
