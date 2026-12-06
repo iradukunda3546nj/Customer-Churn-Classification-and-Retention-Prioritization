@@ -16,10 +16,6 @@ export async function render(el) {
 
   mount(el, html`
     ${pageHeader("At-risk", "customers", "Customers ranked by the model's churn risk, with reasons and downloadable outreach lists.", "Sample data")}
-    <div class="notice notice-sample" role="note">${icons.info}<p><strong>Sample data.</strong> These are the
-      ${int(scored.length)} held-out test customers from the IBM Telco sample (fictional). They were never used to
-      train the model. Their historical churn labels are not shown here; this page shows model scores only.
-      To rank your own customers, use <a href="#/batch">Batch scoring</a>.</p></div>
     <div class="tiles tiles-4">
       ${statTile(icons.users, "Customers in sample", int(scored.length), "Held-out test split")}
       ${statTile(icons.flag, "Flagged", int(flagged), `${pct(flagged / scored.length)} of customers`, "accent")}

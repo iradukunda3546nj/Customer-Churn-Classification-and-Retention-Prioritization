@@ -42,14 +42,3 @@ export const NUMERIC_HINTS = {
 /** Option labels for SeniorCitizen, which the data stores as 0/1. */
 export const VALUE_LABELS = { SeniorCitizen: { 0: "No", 1: "Yes" } };
 
-/** One sentence on how the frozen model uses a field, derived from model.json's field_use. */
-export function fieldUseNote(field, spec) {
-  const use = spec.field_use[field];
-  if (!use) return "";
-  const via = use.via_engineered.map((f) => FIELD_LABELS[f].toLowerCase());
-  if (use.direct_weight && via.length) return `Used directly and through ${via.join(" and ")}.`;
-  if (use.direct_weight) return "";
-  if (via.length) return `Used through ${via.join(" and ")}.`;
-  if (field === "PhoneService") return "Weight 0 in this model version; it decides which Multiple lines values are valid.";
-  return "Weight 0 in this model version: it does not change the score, but it is part of the required record.";
-}

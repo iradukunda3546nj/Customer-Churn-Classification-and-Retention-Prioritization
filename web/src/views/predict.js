@@ -3,10 +3,10 @@
 // uploaded files.
 
 import { loadModel, loadSample } from "../data.js";
-import { FIELD_LABELS, FORM_GROUPS, NUMERIC_HINTS, VALUE_LABELS, fieldUseNote } from "../fields.js";
+import { FIELD_LABELS, FORM_GROUPS, NUMERIC_HINTS, VALUE_LABELS } from "../fields.js";
 import { money, pct } from "../lib/format.js";
 import { InputValidationError, validateAndClean } from "../lib/validate.js";
-import { explanationBlock, riskMeter, statusBadge } from "../ui/explanation.js";
+import { explanationBlock, riskMeter, statusLine } from "../ui/explanation.js";
 import { html, mount } from "../ui/html.js";
 import { icons } from "../ui/icons.js";
 import { pageHeader } from "../ui/layout.js";
@@ -14,36 +14,31 @@ import { pageHeader } from "../ui/layout.js";
 const NUMERIC = new Set(["tenure", "MonthlyCharges", "TotalCharges"]);
 const PHONE_DEPENDENT = ["MultipleLines"];
 
-function choiceField(name, levels, spec) {
-  const note = fieldUseNote(name, spec);
+function choiceField(name, levels) {
   const options = name === "SeniorCitizen" ? ["0", "1"] : levels;
   const label = (v) => VALUE_LABELS[name]?.[v] ?? v;
   if (options.length > 3) {
     return html`<div class="form-field" data-field="${name}">
       <label for="f-${name}">${FIELD_LABELS[name]}</label>
-      <select id="f-${name}" name="${name}" required aria-describedby="e-${name}${note ? ` n-${name}` : ""}">
+      <select id="f-${name}" name="${name}" required aria-describedby="e-${name}">
         <option value="">Select…</option>${options.map((v) => html`<option value="${v}">${label(v)}</option>`)}
       </select>
-      ${note ? html`<p class="field-note" id="n-${name}">${note}</p>` : ""}
       <p class="field-error" id="e-${name}" hidden></p>
     </div>`;
   }
-  return html`<fieldset class="form-field choice" data-field="${name}" aria-describedby="e-${name}${note ? ` n-${name}` : ""}">
+  return html`<fieldset class="form-field choice" data-field="${name}" aria-describedby="e-${name}">
     <legend>${FIELD_LABELS[name]}</legend>
     <div class="segmented">${options.map((v) => html`<label><input type="radio" name="${name}" value="${v}" required><span>${label(v)}</span></label>`)}</div>
-    ${note ? html`<p class="field-note" id="n-${name}">${note}</p>` : ""}
     <p class="field-note lock-note" id="l-${name}" hidden></p>
     <p class="field-error" id="e-${name}" hidden></p>
   </fieldset>`;
 }
 
-function numberField(name, spec) {
-  const note = fieldUseNote(name, spec);
+function numberField(name) {
   return html`<div class="form-field" data-field="${name}">
     <label for="f-${name}">${FIELD_LABELS[name]}</label>
-    <input id="f-${name}" name="${name}" type="text" inputmode="decimal" autocomplete="off" aria-describedby="h-${name} e-${name}${note ? ` n-${name}` : ""}">
+    <input id="f-${name}" name="${name}" type="text" inputmode="decimal" autocomplete="off" aria-describedby="h-${name} e-${name}">
     <p class="field-note" id="h-${name}">${NUMERIC_HINTS[name]}</p>
-    ${note ? html`<p class="field-note" id="n-${name}">${note}</p>` : ""}
     <p class="field-error" id="e-${name}" hidden></p>
   </div>`;
 }
@@ -74,7 +69,7 @@ export async function render(el) {
           <p class="field-error" id="e-customerID" hidden></p>
         </div>
         ${FORM_GROUPS.map((g) => html`<fieldset class="form-group"><legend>${g.title}</legend><div class="form-grid">
-          ${g.fields.map((f) => (NUMERIC.has(f) ? numberField(f, spec) : choiceField(f, levels[f] || ["0", "1"], spec)))}
+          ${g.fields.map((f) => (NUMERIC.has(f) ? numberField(f) : choiceField(f, levels[f] || ["0", "1"])))}
         </div></fieldset>`)}
         <div class="form-actions"><button type="submit" class="btn btn-primary btn-large">Score customer</button></div>
       </form>
@@ -159,17 +154,13 @@ export async function render(el) {
       <p class="result-id">Customer <span class="mono">${rec.customerID}</span>${sampleId === rec.customerID ? html` <span class="badge badge-sample">Sample data</span>` : ""}</p>
       <p class="result-risk">${pct(risk)}</p>
       ${riskMeter(risk, model.threshold)}
-      <p>${statusBadge(flagged)} ${flagged
-        ? `At or above the ${pct(model.threshold)} threshold, so this customer would be flagged for outreach.`
-        : `Below the ${pct(model.threshold)} threshold, so this customer would not be flagged.`}</p>
+      ${statusLine(flagged)}
       <dl class="kv">
-        <div><dt>Priority indicator</dt><dd>${money(risk * rec.MonthlyCharges)} <span class="fine">(risk × monthly charges; a ranking aid only)</span></dd></div>
-        <div><dt>Model</dt><dd>v${model.info.version}, threshold set on training data</dd></div>
+        <div><dt>Priority indicator</dt><dd>${money(risk * rec.MonthlyCharges)} <span class="fine">(risk × monthly charges)</span></dd></div>
+        <div><dt>Model</dt><dd>v${model.info.version}</dd></div>
       </dl>
       <h3>Why this score</h3>
-      ${explanationBlock(model, rec)}
-      <p class="fine">The score is the model's estimate for customers with this profile in the sample data
-        (well calibrated on held-out customers). It is not a forecast for a specific period.</p>`);
+      ${explanationBlock(model, rec, { chart: true })}`);
     result.closest(".result-panel").classList.remove("is-stale");
     if (window.matchMedia("(max-width: 1099px)").matches) result.closest(".result-panel").scrollIntoView({ behavior: "smooth", block: "start" });
     return undefined;

@@ -4,6 +4,7 @@
 //
 //   npm run build && npm run test:e2e
 //   E2E_SCREENSHOTS=<dir> npm run test:e2e   # also save full-page screenshots
+//   E2E_URL=https://churn.zolilabs.com npm run test:e2e   # test the deployed site
 //
 // Every number checked against the page is recomputed from the exported files or the Python
 // fixtures, never typed in here.
@@ -44,7 +45,10 @@ async function check(name, fn) {
   }
 }
 
-const { server, url } = await serve(join(WEB, "dist"));
+// E2E_URL=https://... tests a deployed site instead of the local dist/ build.
+const { server, url } = process.env.E2E_URL
+  ? { server: null, url: process.env.E2E_URL.replace(/\/$/, "") }
+  : await serve(join(WEB, "dist"));
 const browser = await chromium.launch({ channel: process.env.E2E_CHANNEL || "msedge", headless: true });
 const axeSource = await readFile(join(WEB, "node_modules/axe-core/axe.min.js"), "utf8");
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
@@ -57,7 +61,12 @@ async function newPage(viewport, mobile) {
   page.problems = [];
   page.on("console", (m) => { if (m.type() === "error") page.problems.push(`console: ${m.text()}`); });
   page.on("pageerror", (e) => page.problems.push(`pageerror: ${e.message}`));
-  page.on("requestfailed", (r) => page.problems.push(`requestfailed: ${r.url()}`));
+  page.on("requestfailed", (r) => {
+    const reason = r.failure()?.errorText || "";
+    // Browsers abort the favicon fetch when a test navigates away quickly; that is not a site fault.
+    if (r.url().endsWith("/favicon.svg") && reason.includes("ERR_ABORTED")) return;
+    page.problems.push(`requestfailed: ${r.url()} (${reason})`);
+  });
   return { context, page };
 }
 
@@ -108,13 +117,13 @@ for (const [label, viewport, mobile] of [["desktop", { width: 1440, height: 900 
   await check(`${label}: dashboard shows the exported figures`, async () => {
     await go(page, "/");
     const text = await page.locator("#view").innerText();
-    for (const v of [int(dash.observed.n), int(dash.observed.churners), pct1(dash.observed.rate),
-      dash.test.selected.roc_auc.toFixed(3), dash.test.selected.f1.toFixed(3), int(dash.test.selected.n_flagged)]) {
+    const cm = dash.test.selected.confusion_matrix;
+    const accuracy = (cm.tp + cm.tn) / dash.test.selected.n;
+    for (const v of [int(dash.observed.n), int(dash.observed.churners), pct1(dash.observed.rate), pct1(accuracy)]) {
       assert.ok(text.includes(v), `missing ${v}`);
     }
     for (const r of dash.observed.by.Contract) assert.ok(text.includes(pct1(r.rate)), `contract rate ${r.level}`);
-    assert.ok(!/accuracy/i.test(text), "no accuracy figure is shown");
-    assert.equal(await page.locator(".bars").count(), 5);
+    assert.equal(await page.locator(".bars").count(), 4);
     await noHorizontalOverflow(page);
     await shot(page, `${label}-dashboard`);
     (await axe(page, "dashboard")).forEach((v) => minorA11y.add(v));
@@ -161,6 +170,9 @@ for (const [label, viewport, mobile] of [["desktop", { width: 1440, height: 900 
     await page.locator(".result-risk").waitFor();
     assert.equal(await page.locator(".result-risk").innerText(), pct1(risk(id)));
     assert.equal(await page.locator("#result .div-row").count(), Object.keys(spec.explanation_groups).length);
+    const status = await page.locator("#result .status-line").innerText();
+    assert.equal(status.includes("high risk"), expected.scores[id][1], status);
+    await page.locator("#result .summary-grid").waitFor();
     await noHorizontalOverflow(page);
     await shot(page, `${label}-predict-result`);
     (await axe(page, "predict")).forEach((v) => minorA11y.add(v));
@@ -207,7 +219,8 @@ for (const [label, viewport, mobile] of [["desktop", { width: 1440, height: 900 
     await page.locator("input[type=search]").fill(testIds[10]);
     assert.equal(await page.locator(".results-table tbody tr").count(), 1);
     await page.locator("button[data-action=explain]").click();
-    await page.locator(".detail-row .div-row").first().waitFor();
+    await page.locator(".detail-row .summary-grid").first().waitFor();
+    await shot(page, `${label}-customers-why`);
     await page.locator("input[type=search]").fill("no-such-id");
     await page.locator(".empty-cell").waitFor();
     await page.locator("button[data-action=reset]").click();
@@ -226,7 +239,6 @@ for (const [label, viewport, mobile] of [["desktop", { width: 1440, height: 900 
     await page.locator("#cal-chart circle").first().waitFor();
     assert.equal(await page.locator("#cal-chart circle").count(), dash.test.calibration.table.n.length);
     assert.equal(await page.locator(".diverging .div-row").count(), dash.weights.length);
-    assert.ok(text.includes(dash.test.test_set_use.disclosure.slice(0, 60)));
     await noHorizontalOverflow(page);
     await shot(page, `${label}-model`);
     (await axe(page, "model")).forEach((v) => minorA11y.add(v));
@@ -316,7 +328,7 @@ await check("missing data files show an error state with retry", async () => {
 });
 
 await browser.close();
-server.close();
+server?.close();
 const failed = results.filter((r) => !r[0]);
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);
 if (minorA11y.size) console.log(`minor/moderate axe findings: ${[...minorA11y].join(", ")}`);

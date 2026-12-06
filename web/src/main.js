@@ -1,7 +1,6 @@
 // App shell: navigation, hash routing, loading and error states.
 
 import "./styles.css";
-import { loadModel } from "./data.js";
 import { initTooltips } from "./ui/charts.js";
 import { html, mount } from "./ui/html.js";
 import { icons, logo, towerArt } from "./ui/icons.js";
@@ -36,8 +35,7 @@ function shell() {
     <div class="scrim" id="scrim" hidden></div>
     <main id="main" tabindex="-1">
       <div id="view"></div>
-      <footer class="app-footer"><p>Scores are computed in your browser; customer files are not uploaded.
-        Model <span id="footer-version">v–</span>. <a href="#/model">Limitations and sources</a>.</p></footer>
+      <footer class="app-footer"><p>PDA · Clever · 2026 · CMU</p></footer>
     </main>`);
 }
 
@@ -91,7 +89,3 @@ document.getElementById("scrim").addEventListener("click", () => setNav(false));
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("nav-open")) setNav(false); });
 window.addEventListener("hashchange", route);
 route();
-loadModel().then(
-  (m) => { document.getElementById("footer-version").textContent = `v${m.info.version}`; },
-  () => { document.getElementById("footer-version").textContent = "(model files unavailable)"; },
-);
